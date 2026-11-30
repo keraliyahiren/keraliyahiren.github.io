@@ -65,24 +65,15 @@ function ProjectCard({
 
   return (
     <motion.article
-      className={`pj-card ${isFullWidth ? "pj-card--full" : ""}`}
+      className={`pj-card ${index === 0 ? "pj-card--lead" : ""} ${isFullWidth ? "pj-card--full" : ""}`}
       id={cardId}
       data-active={active}
-      tabIndex={0}
       role="article"
       aria-labelledby={`${cardId}-title`}
       onPointerEnter={() => onSpotlight(project.id)}
       onPointerLeave={() => onSpotlight(null)}
       onFocus={() => onSpotlight(project.id)}
       onBlur={() => onSpotlight(null)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          if ((e.target as HTMLElement).tagName !== "A" && (e.target as HTMLElement).tagName !== "BUTTON") {
-            e.preventDefault();
-            onOpen();
-          }
-        }
-      }}
       initial={still ? { opacity: 0 } : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -93,16 +84,15 @@ function ProjectCard({
       }}
     >
       {/* Visual stage / image container */}
-      <div
+      <button
+        type="button"
         className="pj-card__media-stage"
         onClick={onOpen}
-        role="button"
-        tabIndex={-1}
-        aria-hidden="true"
+        aria-label={`Open case study for ${project.title}`}
       >
         <img
           src={coverSrc(project.image)}
-          alt={`${project.title} overview preview`}
+          alt={`Preview of the ${project.title} project`}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           className="pj-card__image"
@@ -125,7 +115,7 @@ function ProjectCard({
           <span>Explore case study</span>
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </div>
-      </div>
+      </button>
 
       {/* Structured Card Content */}
       <div className="pj-card__body">
@@ -307,7 +297,7 @@ export function ProjectIndex({
       {/* Responsive Gallery Grid */}
       <div
         id={filterListId}
-        className={`pj-grid ${projects.length <= 2 ? "pj-grid--featured" : ""}`}
+        className={`pj-grid ${projects.length <= 2 ? "pj-grid--featured" : "pj-grid--archive"}`}
         role="region"
         aria-live="polite"
       >

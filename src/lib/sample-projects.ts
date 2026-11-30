@@ -273,6 +273,7 @@ export const SAMPLE_PROJECTS: PortfolioProject[] = [
       { label: "Report Visuals", value: "12" },
     ],
     image: "/projects/smart-agriculture.jpg",
+    repoUrl: "https://github.com/hiren223/smart-agriculture-analytics-powerbi",
     featured: false,
     order: 7,
   },
