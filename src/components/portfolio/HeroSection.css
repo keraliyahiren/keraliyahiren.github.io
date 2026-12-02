@@ -136,7 +136,7 @@
 
 }
 
-/* Keep the cursor-tracking sprite responsive within the portrait slot. */
+/* Keep the snowman responsive within the portrait slot. */
 .hk-hero__portrait-wrap {
   position: relative;
   width: 100%;
@@ -144,10 +144,12 @@
   isolation: isolate;
 }
 
-.hk-hero__mascot {
+.hk-hero__snowman {
+  display: block;
   width: 100% !important;
   height: 100% !important;
-  transform: scale(1.12) translateY(14%);
+  object-fit: contain;
+  transform: scale(1.12) translateY(5%);
   transform-origin: center bottom;
   filter: drop-shadow(0 24px 30px rgba(29, 27, 24, 0.18));
 }

@@ -1,4 +1,5 @@
 import { keywords } from "@/lib/experience-data";
+import { SectionSnowDecoration } from "@/components/portfolio/ChristmasSeasonal";
 import { motion } from "framer-motion";
 import "./about.css";
 
@@ -130,9 +131,10 @@ export function AboutSection() {
 
       {/* Band 2 — headline */}
       <motion.h2
-        className="about-headline"
+        className="about-headline xmas-heading"
         {...rise(AT.headline, 25)}
       >
+        <SectionSnowDecoration />
         <span className="about-headline__line">
           Curious about data,
         </span>

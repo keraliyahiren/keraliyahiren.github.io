@@ -15,6 +15,7 @@ source of truth. No new copy, colour or font is introduced here.
 */
 
 import { education, experiences } from "@/lib/experience-data";
+import { SectionSnowDecoration } from "@/components/portfolio/ChristmasSeasonal";
 import {
   motion,
   useReducedMotion,
@@ -226,9 +227,10 @@ export function ExperienceSection() {
 
         <motion.h2
           id="experience-heading"
-          className="experience-headline"
+          className="experience-headline xmas-heading"
           {...rise(0.06, still, 22)}
         >
+          <SectionSnowDecoration />
           {HEADLINE_LINES.map((line, i) => (
             <span key={i} className="experience-headline__line">
               {i === 1 ? (

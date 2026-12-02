@@ -1,6 +1,10 @@
 import { AboutSection } from "@/components/portfolio/AboutSection";
 import { CertificationsSection } from "@/components/portfolio/CertificationsSection";
 import { ContactSection } from "@/components/portfolio/ContactSection";
+import {
+  SectionSnowDecoration,
+  Snowfall,
+} from "@/components/portfolio/ChristmasSeasonal";
 import { ExperienceSection } from "@/components/portfolio/ExperienceSection";
 import { HeroSection } from "@/components/portfolio/HeroSection";
 import { ProjectDialog } from "@/components/portfolio/ProjectDialog";
@@ -210,13 +214,14 @@ export default function Landing() {
   const featured = useMemo(() => featuredProjects(projects), [projects]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="xmas-app min-h-screen bg-background text-foreground">
+      <Snowfall placement="page" />
       {/* Navbar — shared with /projects so the two can never drift. One
           transparent, scroll-invariant look on both routes: no fill, no
           variant. */}
       <SiteHeader links={NAV_LINKS} activeIndex={activeIndex} />
 
-      <main id="top">
+      <main id="top" className="xmas-content">
         <HeroSection />
 
         {/* Selected work — two featured projects; the full set lives at
@@ -225,7 +230,8 @@ export default function Landing() {
           <Reveal className="flex flex-col gap-6 pb-12 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-6">
               <SectionLabel index="01" label="Selected work" />
-              <h2 className="max-w-5xl text-balance font-display text-[length:var(--type-display-lg)] leading-[1.02]">
+              <h2 className="xmas-heading max-w-5xl text-balance font-display text-[length:var(--type-display-lg)] leading-[1.02]">
+                <SectionSnowDecoration />
                 Two featured projects, each with the numbers behind it.
               </h2>
             </div>
@@ -257,7 +263,8 @@ export default function Landing() {
             <Reveal className="flex flex-col gap-8 pb-14 sm:pb-20">
               <div className="flex flex-col gap-5">
                 <SectionLabel index="02" label="Skills" />
-                <h2 className="max-w-5xl text-balance font-display text-[length:var(--type-display-lg)] leading-[1.02]">
+                <h2 className="xmas-heading max-w-5xl text-balance font-display text-[length:var(--type-display-lg)] leading-[1.02]">
+                  <SectionSnowDecoration />
                   Technologies I use to build, analyze and ship data-driven
                   solutions.
                 </h2>

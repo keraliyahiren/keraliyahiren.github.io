@@ -9,6 +9,7 @@
  * navigation stays in the same tab.
  */
 import { ProjectDialog } from "@/components/portfolio/ProjectDialog";
+import { Snowfall } from "@/components/portfolio/ChristmasSeasonal";
 import { ProjectIndex } from "@/components/portfolio/ProjectIndex";
 import { SiteHeader, type HeaderLink } from "@/components/portfolio/SiteHeader";
 import {
@@ -63,12 +64,13 @@ export default function ProjectsPage() {
   const projects = useMemo<PortfolioProject[]>(() => publicProjects(undefined), []);
 
   return (
-    <div className="projects-page">
+    <div className="projects-page xmas-app">
+      <Snowfall placement="page" />
       {/* No hero on this page — and the navbar no longer needs one: it is
           the same transparent, scroll-invariant look as the landing page. */}
       <SiteHeader links={HEADER_LINKS} activeIndex={PROJECTS_INDEX} />
 
-      <main className="projects-page__inner">
+      <main className="projects-page__inner xmas-content">
         <motion.header
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -120,7 +122,7 @@ export default function ProjectsPage() {
         </div>
       </main>
 
-      <footer className="site-footer">
+      <footer className="site-footer xmas-content">
         <div className="site-footer__inner">
           <span className="site-footer__brand">HIREN KERALIYA</span>
           <nav className="site-footer__links" aria-label="Footer links">

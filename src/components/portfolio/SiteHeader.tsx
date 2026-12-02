@@ -4,6 +4,7 @@
  */
 
 import { GooeyNav } from "@/components/portfolio/GooeyNav";
+import { ChristmasLights } from "@/components/portfolio/ChristmasSeasonal";
 import { useEffect, useRef, useState } from "react";
 
 const BRAND_PORTRAIT = `${import.meta.env.BASE_URL}assets/fav-icon.png`;
@@ -219,6 +220,8 @@ export function SiteHeader({
             />
           </span>
         </button>
+
+        <ChristmasLights />
       </div>
 
       {/* MOBILE MENU PANEL */}

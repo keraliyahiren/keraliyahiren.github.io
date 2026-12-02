@@ -1,6 +1,6 @@
 import { HeroSignalGraph } from "@/components/portfolio/HeroSignalGraph";
+import { Snowfall } from "@/components/portfolio/ChristmasSeasonal";
 import TechText from "@/components/portfolio/TechText";
-import { Mascot } from "page-mascot";
 import {
   motion,
   MotionConfig,
@@ -70,7 +70,7 @@ export function HeroSection() {
   return (
     <MotionConfig reducedMotion="user">
       <section
-        className="hk-hero"
+        className="hk-hero xmas-hero"
         aria-labelledby="hk-hero-heading"
         onMouseMove={handlePointerMove}
         onMouseLeave={handlePointerLeave}
@@ -78,6 +78,7 @@ export function HeroSection() {
         <div className="hk-hero__bg" aria-hidden="true" />
 
         <div className="hk-hero__stage">
+          <Snowfall placement="hero" />
           {/* Layer 0 — the interactive name sits behind the portrait; the
               real <h1> further down is what screen readers get. */}
           <motion.div
@@ -113,12 +114,10 @@ export function HeroSection() {
           >
             <motion.div style={{ x: photoX, y: photoY }}>
               <div className="hk-hero__portrait-wrap">
-                <Mascot
-                  directions="/mascots/hiren-directions.webp"
-                  reactions="/mascots/hiren-reactions.webp"
-                  size={500}
-                  label="Illustrated portrait of Hiren"
-                  className="hk-hero__mascot"
+                <img
+                  src={`${import.meta.env.BASE_URL}mascots/snowman.svg`}
+                  alt="Snowman with a black top hat and red scarf"
+                  className="hk-hero__snowman"
                 />
               </div>
             </motion.div>
