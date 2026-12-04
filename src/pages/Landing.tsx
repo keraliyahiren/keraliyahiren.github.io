@@ -81,7 +81,7 @@ const CONTACTS = [
     value: "hirenkeraliya",
     href: "https://www.linkedin.com/in/hirenkeraliya/",
   },
-  { label: "GitHub", value: "hiren223", href: "https://github.com/hiren223" },
+  { label: "GitHub", value: "keraliyahiren", href: "https://github.com/keraliyahiren" },
   { label: "Location", value: "Ahmedabad, India", href: null },
   { label: "Status", value: "Open to opportunities", href: null },
 ];
