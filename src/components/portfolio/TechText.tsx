@@ -214,7 +214,13 @@ const TechText = ({
 
     const palette = (s: Settings) => {
       const current = getComputedStyle(container).color || '#000000';
-      const pick = (value: string) => (!value || INHERIT.test(String(value).trim()) ? current : value);
+      const styles = getComputedStyle(container);
+      const pick = (value: string) => {
+        const color = String(value).trim();
+        if (!color || INHERIT.test(color)) return current;
+        const variable = color.match(/^var\((--[\w-]+)\)$/);
+        return variable ? styles.getPropertyValue(variable[1]).trim() || current : color;
+      };
       return { ink: pick(s.color), accent: pick(s.accentColor) };
     };
 

@@ -1,169 +1,117 @@
-import { HeroSignalGraph } from "@/components/portfolio/HeroSignalGraph";
-import { Snowfall } from "@/components/portfolio/ChristmasSeasonal";
-import TechText from "@/components/portfolio/TechText";
 import {
   motion,
   MotionConfig,
-  useMotionValue,
   useReducedMotion,
-  useSpring,
-  useTransform,
-  type Variants,
 } from "framer-motion";
-import { type MouseEvent } from "react";
+import { useCallback, useState } from "react";
+import ParticleText from "@/components/portfolio/ParticleText";
 import "./HeroSection.css";
 
-const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE = [0.16, 1, 0.3, 1] as const;
+const FEATURED_SKILLS = ["Python", "Scikit-learn", "Power BI", "SQL", "React"];
 
-const sideContent: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, ease: EASE, delay: 0.75 },
-  },
-};
+function reveal(reduced: boolean, delay: number) {
+  return {
+    initial: reduced ? false : { opacity: 0, y: 12 },
+    animate: { opacity: 1, y: 0 },
+    transition: reduced
+      ? { duration: 0 }
+      : { duration: 0.5, delay, ease: EASE },
+  };
+}
 
-/**
- * Home hero — layered editorial composition:
- * bg → giant "HIREN" → central portrait, flanked by the introduction on the
- * left and the signal plate on the right.
- *
- * One three-column grid (HeroSection.css) places all three columns; only the
- * word and the portrait share the centre track, so the word can never drift
- * off the portrait's centre line. Plain CSS, Framer Motion entrance + mouse
- * parallax.
- */
 export function HeroSection() {
-  const reduced = useReducedMotion();
-
-  /* Subtle parallax: the word drifts one way, the portrait the other. */
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const smoothX = useSpring(pointerX, {
-    stiffness: 50,
-    damping: 16,
-    mass: 0.7,
-  });
-  const smoothY = useSpring(pointerY, {
-    stiffness: 50,
-    damping: 16,
-    mass: 0.7,
-  });
-  const wordX = useTransform(smoothX, [-1, 1], [18, -18]);
-  const wordY = useTransform(smoothY, [-1, 1], [10, -10]);
-  const photoX = useTransform(smoothX, [-1, 1], [-9, 9]);
-  const photoY = useTransform(smoothY, [-1, 1], [-6, 6]);
-
-  const handlePointerMove = (event: MouseEvent<HTMLElement>) => {
-    if (reduced) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    pointerX.set(((event.clientX - rect.left) / rect.width) * 2 - 1);
-    pointerY.set(((event.clientY - rect.top) / rect.height) * 2 - 1);
-  };
-
-  const handlePointerLeave = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
+  const reduced = useReducedMotion() ?? false;
+  const [assembled, setAssembled] = useState(reduced);
+  const markAssembled = useCallback(() => setAssembled(true), []);
 
   return (
     <MotionConfig reducedMotion="user">
-      <section
-        className="hk-hero xmas-hero"
-        aria-labelledby="hk-hero-heading"
-        onMouseMove={handlePointerMove}
-        onMouseLeave={handlePointerLeave}
-      >
-        <div className="hk-hero__bg" aria-hidden="true" />
+      <section className="hk-hero" aria-labelledby="hk-hero-heading">
+        <div className="hk-hero__chart" aria-hidden="true" />
+        <div className="hk-hero__inner">
+          <p className="hk-hero__eyebrow">
+            <span>NOISE</span>
+            <span className="hk-hero__eyebrow-line" />
+            <span>SIGNAL</span>
+          </p>
 
-        <div className="hk-hero__stage">
-          <Snowfall placement="hero" />
-          {/* Layer 0 — the interactive name sits behind the portrait; the
-              real <h1> further down is what screen readers get. */}
-          <motion.div
-            className="hk-hero__name"
-            aria-hidden="true"
-            initial={{ opacity: 0, x: -70 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1.2, ease: EASE, delay: 0.15 }}
-            style={{ x: wordX, y: wordY }}
-          >
-            <TechText
-              text="HIREN"
-              fontFamily="'Bebas Neue', sans-serif"
-              fontWeight={400}
-              fontSize={320}
-              letterSpacing={0.12}
-              color="rgba(29, 27, 24, 0.4)"
-              accentColor="#B86543"
-              reveal="letter"
-              specks={15}
-              sweep
-              clickKick
-              className="hk-hero__tech-text"
+          <div className="hk-hero__name-stage">
+            <h1 id="hk-hero-heading" className="sr-only">
+              Hiren Keraliya
+            </h1>
+            <span className="hk-hero__name-ghost" aria-hidden="true">
+              HIREN
+              <br />
+              KERALIYA
+            </span>
+            <ParticleText
+              ariaHidden
+              text={"HIREN\nKERALIYA"}
+              particleSize={2.2}
+              density={4}
+              color="#F3F5F9"
+              highlightColor="#2F52D0"
+              highlightMode="signal"
+              intro="gather"
+              scatter={150}
+              gatherDuration={1800}
+              stagger={0}
+              clickBurst={false}
+              pointerRepel={34}
+              repelRadius={116}
+              idleDrift={0}
+              fontSize="var(--hk-hero-name-size)"
+              fontWeight={650}
+              fontFamily="Fraunces, Georgia, serif"
+              glow={false}
+              className="hk-hero__particles"
+              onGatherComplete={markAssembled}
             />
-          </motion.div>
+            <span
+              className={`hk-hero__signal-line ${
+                assembled ? "is-drawn" : ""
+              }`}
+              aria-hidden="true"
+            />
+          </div>
 
-          {/* Layer 1 — cursor-tracking Hiren mascot, primary focus */}
-          <motion.div
-            className="hk-hero__portrait"
-            initial={{ opacity: 0, y: 42 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: EASE, delay: 0.35 }}
-          >
-            <motion.div style={{ x: photoX, y: photoY }}>
-              <div className="hk-hero__portrait-wrap">
-                <img
-                  src={`${import.meta.env.BASE_URL}mascots/snowman.svg`}
-                  alt="Snowman with a black top hat and red scarf"
-                  className="hk-hero__snowman"
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Layer 2 — the introduction and its CTA pair, in the left column
-              of the lower band. */}
-          <motion.div
-            className="hk-hero__content-left"
-            variants={sideContent}
-            initial="hidden"
-            animate="show"
-          >
-            <hr className="hk-hero__rule" />
-            <p className="hk-hero__desc">
+          <div className="hk-hero__copy">
+            <motion.p className="hk-hero__role" {...reveal(reduced, 1.8)}>
+              Data Scientist
+            </motion.p>
+            <motion.p
+              className="hk-hero__description"
+              {...reveal(reduced, 2.05)}
+            >
               I find useful insights in data, build machine learning tools, and
               create web experiences that solve real problems.
-            </p>
-            <div className="hk-hero__actions">
-              <a className="hk-hero__btn hk-hero__btn--solid" href="#work">
+            </motion.p>
+            <motion.div
+              className="hk-hero__actions"
+              {...reveal(reduced, 2.3)}
+            >
+              <a className="hk-hero__button hk-hero__button--primary" href="#work">
                 View My Work
               </a>
-              <a className="hk-hero__btn hk-hero__btn--ghost" href="#contact">
-                Let&apos;s Connect
+              <a
+                className="hk-hero__button hk-hero__button--outline"
+                href="/hiren-keraliya-cv.pdf"
+                download
+              >
+                Download CV
               </a>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
+        </div>
 
-          {/* Layer 3 — the signal plate, in the right column of the lower band,
-              balancing the introduction across the portrait. Decorative: the
-              chart is aria-hidden and the hero copy carries the meaning, so it
-              stays out of the reading order. */}
-          <motion.div
-            className="hk-hero__plate-slot"
-            variants={sideContent}
-            initial="hidden"
-            animate="show"
-          >
-            <HeroSignalGraph />
-          </motion.div>
-
-          {/* Page heading — kept for screen readers and document outline;
-              the visual role line that used to sit here was removed. */}
-          <h1 id="hk-hero-heading" className="sr-only">
-            Hiren Keraliya — Data Scientist &amp; Full Stack Developer
-          </h1>
+        <div className="hk-hero__skills" aria-label="Selected technologies">
+          <span className="hk-hero__skills-label">SIGNAL / TOOLKIT</span>
+          <ul>
+            {FEATURED_SKILLS.map((skill) => (
+              <li key={skill}>{skill}</li>
+            ))}
+          </ul>
         </div>
       </section>
     </MotionConfig>

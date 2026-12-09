@@ -17,11 +17,8 @@
 .contact-section {
   --contact-ink: var(--foreground);
   --contact-muted: var(--muted-foreground);
-  /* Raw copper: the status dot and the sweep, both graphic (3.9:1 is
-     enough for a 1px rule and an 8px dot, never for text). */
-  --contact-accent: var(--clay);
-  /* The text-safe copper, for anything smaller than a headline. */
-  --contact-accent-text: var(--clay-deep);
+  --contact-accent: var(--mist-white);
+  --contact-accent-text: var(--mist-white);
   --contact-rule: var(--border);
   /* The directory's term column — fixed, so every value starts on the
      same edge whatever the term's length. Wide enough for "LINKEDIN"
@@ -142,15 +139,15 @@
   background-color: var(--contact-accent);
 }
 
-/* The main action: the same charcoal fill, dimensions and copper hover
-   the footer's own buttons use, so the page closes on one system. */
+/* The cobalt action retains its existing dimensions and hover treatment. */
 .contact-cta {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
   padding: clamp(0.95rem, 1.6vw, 1.15rem) clamp(1.5rem, 2.4vw, 2rem);
-  background-color: var(--contact-ink);
-  color: var(--background);
+  border: 1px solid var(--mist-white);
+  background-color: var(--cobalt-blue);
+  color: var(--mist-white);
   font-size: var(--fs-label);
   line-height: 1;
   letter-spacing: 0.14em;
@@ -160,11 +157,12 @@
 }
 
 .contact-cta:hover {
-  background-color: var(--contact-accent-text);
+  background-color: var(--mist-white);
+  color: var(--deep-navy);
 }
 
 .contact-cta:focus-visible {
-  outline: 2px solid var(--contact-accent);
+  outline: 2px solid var(--mist-white);
   outline-offset: 3px;
 }
 
@@ -304,7 +302,7 @@ a.contact-row__inner:focus-visible .contact-row__glyph {
 }
 
 .contact-row__inner:focus-visible {
-  outline: 2px solid var(--contact-accent);
+  outline: 2px solid var(--mist-white);
   outline-offset: -2px;
 }
 

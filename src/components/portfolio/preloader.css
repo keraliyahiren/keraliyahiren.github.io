@@ -7,7 +7,7 @@
      bar       3px, track on the border hairline, fill in clay
      counter   00–100, under the bar
 
-   The overlay is opaque cream (--background), so the portfolio that is
+   The overlay is opaque navy, so the portfolio that is
    already rendered behind it is what the zoom finally uncovers. No
    portrait, no graph, no spinner, no card.
 
@@ -32,6 +32,11 @@
 }
 
 .hk-preloader {
+  --background: var(--deep-navy);
+  --foreground: var(--mist-white);
+  --border: color-mix(in srgb, var(--mist-white) 22%, transparent);
+  --muted-foreground: color-mix(in srgb, var(--mist-white) 78%, transparent);
+  --clay: var(--mist-white);
   /* Above the navbar (z-1000), below the preview toolbar. */
   position: fixed;
   inset: 0;
@@ -43,7 +48,7 @@
   color: var(--foreground);
 }
 
-/* The cream ground is its own layer so it can dissolve at the end
+/* The navy ground is its own layer so it can dissolve at the end
    without taking the letters with it. */
 .hk-preloader__ground {
   position: absolute;

@@ -20,11 +20,9 @@
 .certifications-section {
   --cert-ink: var(--foreground);
   --cert-muted: var(--muted-foreground);
-  /* Raw copper is for display text and decorative rules only (3.9:1). */
+  /* Cobalt is the accent for large type and decorative rules. */
   --cert-accent: var(--clay);
-  /* The text-safe copper (5.9:1 on paper, 5.6:1 on this band's sand).
-     Everything small that is copper — the ledger indices, the award
-     label — uses this one, not the raw accent. */
+  /* Cobalt remains text-safe on the mist background. */
   --cert-accent-text: var(--clay-deep);
   --cert-rule: var(--border);
   /* The index column shared by the featured credential and the rows,
@@ -176,7 +174,7 @@
   font-size: var(--fs-featured);
   line-height: 1.03;
   letter-spacing: -0.02em;
-  color: var(--cert-ink);
+  color: var(--cert-accent-text);
 }
 
 .certifications-featured__detail {
@@ -249,7 +247,7 @@
   border-top: 1px solid var(--cert-rule);
 }
 
-/* Hover: the entry's own hairline redraws itself in copper, from the
+/* Hover: the entry's own hairline redraws itself in cobalt, from the
    left, in one restrained 420ms sweep. The row is not a link, so the
    cursor stays a cursor — the rule is the only thing that answers. */
 .certifications-item::after {

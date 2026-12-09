@@ -5,7 +5,6 @@
  * grid: the index rows open it, and the project content it renders is
  * exactly what the previous cards showed.
  */
-import { coverSrc } from "@/lib/project-media";
 import {
   Dialog,
   DialogContent,
@@ -13,7 +12,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { PortfolioProject } from "@/lib/sample-projects";
-import { ArrowUpRight, Github, ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import type { RefObject } from "react";
 
 function MetaRow({ label, value }: { label: string; value: string }) {
   return (
@@ -29,24 +29,37 @@ function MetaRow({ label, value }: { label: string; value: string }) {
 export function ProjectDialog({
   project,
   onClose,
+  returnFocusRef,
 }: {
   project: PortfolioProject | null;
   onClose: () => void;
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
 }) {
   return (
     <Dialog open={project !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[85vh] gap-0 overflow-y-auto border-border bg-background p-0 sm:max-w-2xl shadow-2xl rounded-2xl">
+      <DialogContent
+        className="max-h-[85vh] gap-0 overflow-y-auto border-border bg-background p-0 sm:max-w-2xl shadow-2xl rounded-2xl"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const trigger = returnFocusRef.current;
+          if (trigger?.isConnected && !trigger.closest("[inert]")) {
+            trigger.focus({ preventScroll: true });
+          } else {
+            document
+              .querySelector<HTMLButtonElement>(
+                ".pj-card:not([inert]) .pj-card__explore",
+              )
+              ?.focus({ preventScroll: true });
+          }
+        }}
+      >
         {project && (
           <div className="flex flex-col">
             {/* Project Hero Visual Banner */}
-            <div className="relative w-full aspect-[16/9] sm:aspect-[2.2/1] overflow-hidden bg-card border-b border-border">
-              <img
-                src={coverSrc(project.image)}
-                alt={`${project.title} cover`}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/25 to-transparent" />
-            </div>
+            <div
+              aria-hidden="true"
+              className="pj-dialog__visual-placeholder relative w-full aspect-[16/9] sm:aspect-[2.2/1] overflow-hidden border-b border-border"
+            />
 
             <div className="flex flex-col gap-4 border-b border-border p-6 sm:p-8">
               <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-clay">
@@ -76,21 +89,23 @@ export function ProjectDialog({
               <MetaRow label="Year" value={project.year} />
             </div>
 
-            <div className="grid grid-cols-1 gap-px border-y border-border bg-border sm:grid-cols-3">
-              {project.highlights.map((h) => (
-                <div
-                  key={h.label}
-                  className="flex flex-col gap-2 bg-background p-8"
-                >
-                  <span className="font-display text-3xl text-foreground">
-                    {h.value}
-                  </span>
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                    {h.label}
-                  </span>
-                </div>
-              ))}
-            </div>
+            {project.highlights.length > 0 && (
+              <div className="grid grid-cols-1 gap-px border-y border-border bg-border sm:grid-cols-3">
+                {project.highlights.map((h) => (
+                  <div
+                    key={h.label}
+                    className="flex flex-col gap-2 bg-background p-8"
+                  >
+                    <span className="font-display text-3xl text-foreground">
+                      {h.value}
+                    </span>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      {h.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="flex flex-col gap-4 p-8">
               <span className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground">

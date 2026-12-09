@@ -6,6 +6,7 @@ export type ProjectHighlight = {
 export type PortfolioProject = {
   id: string;
   title: string;
+  category?: string;
   role: string;
   client: string;
   year: string;
@@ -45,18 +46,20 @@ export function imageForProject(project: {
   return project.image || IMAGE_BY_TITLE[project.title] || FALLBACK_IMAGE;
 }
 
-/**
- * The two projects the homepage previews, in display order. Keyed by title
- * so the pair is stable whether the list came from the studio or the seed.
- */
-export const FEATURED_TITLES = [
-  "Krushi Manch",
+const PROJECT_ORDER = [
   "Customer Churn Prediction",
+  "Home Loan Default Prediction",
+  "COVID-19 Forecasting",
+  "Insurance Claim Prediction",
+  "Vaccine Prediction",
+  "Smart Agriculture Analytics Dashboard",
+  "Krushi Manch",
 ] as const;
 
-/** Order by the curated sequence, then by any project added in the studio. */
+/** Keep the public gallery in its editorial order, then append studio additions. */
 export function sortProjects(list: PortfolioProject[]): PortfolioProject[] {
-  const rank = new Map(SAMPLE_PROJECTS.map((p, i) => [p.title, i]));
+  const rank = new Map<string, number>();
+  PROJECT_ORDER.forEach((title, index) => rank.set(title, index));
   return [...list].sort((a, b) => {
     const ra = rank.get(a.title);
     const rb = rank.get(b.title);
@@ -67,18 +70,9 @@ export function sortProjects(list: PortfolioProject[]): PortfolioProject[] {
   });
 }
 
-/** Just the homepage pair. */
-export function featuredProjects(
-  list: PortfolioProject[],
-): PortfolioProject[] {
-  return FEATURED_TITLES.map(
-    (title) => list.find((project) => project.title === title),
-  ).filter((project): project is PortfolioProject => project !== undefined);
-}
-
 /**
  * Public gallery list: studio projects plus any curated project the studio
- * has not published yet, so /projects always shows the full portfolio.
+ * has not published yet, so the homepage always shows the full portfolio.
  */
 export function publicProjects(
   fromStudio: PortfolioProject[] | undefined,
@@ -101,6 +95,7 @@ export const SAMPLE_PROJECTS: PortfolioProject[] = [
   {
     id: "krushi-manch",
     title: "Krushi Manch",
+    category: "Full Stack",
     role: "Co-developer · 4-person team",
     client: "Silver Oak University",
     year: "2025",
@@ -116,16 +111,17 @@ export const SAMPLE_PROJECTS: PortfolioProject[] = [
     ],
     image: "/projects/krushi-manch.jpg",
     featured: true,
-    order: 1,
+    order: 7,
   },
   {
     id: "customer-churn-prediction",
     title: "Customer Churn Prediction",
+    category: "Machine Learning",
     role: "Data Science Intern",
     client: "Rubixe · Client PRCL-0017",
     year: "2025",
     summary:
-      "This project predicts which telecom customers may leave. I used customer history, contract type, and billing data, and led the work from start to finish.",
+      "Developed an end-to-end Telecom Customer Churn Prediction project using customer history, contract details, and billing data.",
     description:
       "The first project I took from raw client data to a working deliverable. I cleaned the dataset, engineered features (including deriving tenure from signup date), and compared Logistic Regression, Decision Tree and Random Forest. SMOTE was applied to counter the heavy class imbalance. The headline accuracy landed at 79%, but minority-class recall stayed close to zero — an honest reminder that accuracy alone can hide a model that fails exactly where it matters.",
     tags: [
@@ -145,18 +141,19 @@ export const SAMPLE_PROJECTS: PortfolioProject[] = [
     repoUrl:
       "https://github.com/hiren223/ML_Projects/blob/main/PRCL-0017%20Customer%20Churn%20Business%20case/PRCL-0017%20Customer%20Churn.ipynb",
     featured: true,
-    order: 2,
+    order: 1,
   },
   {
     id: "home-loan-default-prediction",
     title: "Home Loan Default Prediction",
+    category: "Machine Learning",
     role: "Data Science Intern",
     client: "Rubixe · Capstone PRCP-1006",
     year: "2025",
     summary:
-      "Scoring loan default risk from applicant and credit history data — the strongest-performing model of my capstone set.",
+      "91.93% of test cases are non-default, so 91.98% accuracy barely beats the always-no-default baseline; ROC-AUC is 0.761.",
     description:
-      "A structured risk problem with a clear business question: who should we lend to? I compared Logistic Regression, Decision Tree, Random Forest and XGBoost, tuning the winners with GridSearchCV and evaluating on both accuracy and ROC-AUC rather than accuracy alone. XGBoost won with 91.98% accuracy and a 0.761 ROC-AUC, showing that the model learned real separation rather than a class-frequency shortcut.",
+      "A structured risk problem with a clear business question: who should we lend to? I compared Logistic Regression, Decision Tree, Random Forest and XGBoost, tuning the winners with GridSearchCV and evaluating on both accuracy and ROC-AUC rather than accuracy alone. XGBoost reached 91.98% accuracy and a 0.761 ROC-AUC. Since 91.93% of test cases are non-default, accuracy is barely above an always-predict-no-default baseline.",
     tags: [
       "Python",
       "XGBoost",
@@ -166,19 +163,20 @@ export const SAMPLE_PROJECTS: PortfolioProject[] = [
       "Seaborn",
     ],
     highlights: [
-      { label: "Accuracy", value: "91.98%" },
       { label: "ROC-AUC", value: "0.761" },
-      { label: "Best model", value: "XGBoost" },
+      { label: "Accuracy", value: "91.98%" },
+      { label: "Non-default test cases", value: "91.93%" },
     ],
     image: "/projects/home-loan-default.jpg",
     repoUrl:
       "https://github.com/hiren223/ML_Projects/blob/main/PRCP-1006-HomeLoanDef.ipynb",
     featured: false,
-    order: 3,
+    order: 2,
   },
   {
     id: "insurance-claim-prediction",
     title: "Insurance Claim Prediction",
+    category: "Machine Learning",
     role: "Data Science Intern",
     client: "Rubixe · Capstone PRCP-1010",
     year: "2026",
@@ -208,19 +206,16 @@ export const SAMPLE_PROJECTS: PortfolioProject[] = [
   {
     id: "vaccine-prediction",
     title: "Vaccine Prediction",
+    category: "Machine Learning",
     role: "Data Science Intern",
     client: "Rubixe · Capstone PRCP-1014",
     year: "2026",
     summary:
-      "Regression forecasting vaccination-related figures from public health data with gaps from inconsistent regional reporting.",
+      "Under review: the notebook uses respondent_id as its target, so project metrics are withheld.",
     description:
-      "Public health data rarely arrives tidy. Missing values from uneven regional reporting had to be handled before modelling. I built Linear Regression, Random Forest and Gradient Boosting regressors and evaluated them with MAE, RMSE and R². Random Forest delivered an MAE of 0.77 with an R² close to 1.0 — a strong fit, and a good exercise in taking a regression task through a full evaluation loop.",
+      "This vaccination modelling project is under review because the notebook uses respondent_id as its target. Its metrics are not shown.",
     tags: ["Python", "Scikit-learn", "Regression", "Pandas", "Seaborn", "EDA"],
-    highlights: [
-      { label: "MAE", value: "0.77" },
-      { label: "R²", value: "≈1.00" },
-      { label: "Best model", value: "Random Forest" },
-    ],
+    highlights: [],
     image: "/projects/vaccine-prediction.jpg",
     repoUrl:
       "https://github.com/hiren223/ML_Projects/blob/main/PRCP-1014-VaccinePred.ipynb",
@@ -230,6 +225,7 @@ export const SAMPLE_PROJECTS: PortfolioProject[] = [
   {
     id: "covid-19-forecasting",
     title: "COVID-19 Forecasting",
+    category: "Time Series",
     role: "Data Science Intern",
     client: "Rubixe · Capstone PRCP-1023",
     year: "2026",
@@ -254,16 +250,17 @@ export const SAMPLE_PROJECTS: PortfolioProject[] = [
     repoUrl:
       "https://github.com/hiren223/ML_Projects/blob/main/PRCP-1023-JohnsHopkinsCovid19.ipynb",
     featured: false,
-    order: 6,
+    order: 3,
   },
   {
     id: "smart-agriculture-dashboard",
     title: "Smart Agriculture Analytics Dashboard",
+    category: "Data Analytics",
     role: "Power BI Developer · Personal Project",
     client: "Personal Project",
     year: "2026",
     summary:
-      "An interactive Power BI agriculture dashboard built with advanced DAX measures, star schema data modeling, and executive KPI reporting.",
+      "Built an interactive Power BI agriculture dashboard using star schema data modeling and advanced DAX measures.",
     description:
       "My independent personal project built entirely in Power BI: transforming agricultural data into an interactive decision-making dashboard. Focused on dimensional data modeling with star schema relationships, custom DAX measures for time intelligence and yield trend analysis, and rich interactive visuals for crop performance and seasonal insights.",
     tags: ["Power BI", "DAX", "Data Modeling", "Power Query", "Data Visualization", "Business Intelligence"],
@@ -275,13 +272,14 @@ export const SAMPLE_PROJECTS: PortfolioProject[] = [
     image: "/projects/smart-agriculture.jpg",
     repoUrl: "https://github.com/hiren223/smart-agriculture-analytics-powerbi",
     featured: false,
-    order: 7,
+    order: 6,
   },
 ];
 
 export function toPortfolioProject(project: {
   _id: string;
   title: string;
+  category?: string;
   role: string;
   client: string;
   year: string;
@@ -297,6 +295,10 @@ export function toPortfolioProject(project: {
   return {
     id: project._id,
     title: project.title,
+    category:
+      project.category ??
+      SAMPLE_PROJECTS.find((sample) => sample.title === project.title)
+        ?.category,
     role: project.role,
     client: project.client,
     year: project.year,

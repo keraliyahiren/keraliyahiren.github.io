@@ -16,7 +16,6 @@
  * one left edge instead of letting each row size itself.
  */
 import { motion, MotionConfig } from "framer-motion";
-import { SectionSnowDecoration } from "@/components/portfolio/ChristmasSeasonal";
 import { ArrowUpRight } from "lucide-react";
 import "./contact.css";
 
@@ -78,10 +77,9 @@ export function ContactSection({
                 widest of them is 405px, which clears every column from
                 1440 down to 320. */}
             <motion.h2
-              className="contact-headline xmas-heading"
+              className="contact-headline"
               {...rise(AT.headline, 22)}
             >
-              <SectionSnowDecoration />
               <span className="contact-headline__line">Let&apos;s make</span>
               <span className="contact-headline__line">something</span>
               <span className="contact-headline__line">

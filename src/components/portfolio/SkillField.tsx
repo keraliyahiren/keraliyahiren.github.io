@@ -18,11 +18,11 @@
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import { Pause, Play } from "lucide-react";
 import {
   useEffect,
   useMemo,
@@ -37,7 +37,6 @@ import {
   SKILL_FLOW,
   SKILL_LINKS,
   SKILLS,
-  skillsByCategory,
   type Skill,
 } from "@/lib/skill-field";
 import "./skill-field.css";
@@ -65,9 +64,13 @@ function distanceToSegment(
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
-/** Desktop is the free-form canvas; anything narrower gets the vertical edition. */
+/** Desktop is the free-form canvas; anything narrower gets the Skill River. */
 function useWideCanvas() {
-  const [wide, setWide] = useState(false);
+  const [wide, setWide] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 64rem)").matches,
+  );
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 64rem)");
@@ -78,6 +81,25 @@ function useWideCanvas() {
   }, []);
 
   return wide;
+}
+
+/** Reactive reduced-motion preference so dynamic changes update immediately. */
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  return reduced;
 }
 
 /** Pointer parallax only exists where there is a pointer to move. */
@@ -177,7 +199,7 @@ function SkillItem({
               data-tone={skill.tone}
               width={48}
               height={48}
-              loading="lazy"
+              loading="eager"
               decoding="async"
               /* The CDN can miss. A broken-image glyph in a loose
                  typographic field is worse than no mark at all, and the
@@ -284,13 +306,153 @@ function SkillNetwork({ box, px, py }: SkillNetworkProps) {
   );
 }
 
+/* ----------------------------------------------------------------- river */
+
+const RIVER_LANES: ReadonlyArray<{
+  id: string;
+  direction: "rtl" | "ltr";
+  duration: number;
+  skills: Skill[];
+}> = [
+  { id: "lane-1", direction: "rtl", duration: 36, skills: SKILLS.slice(0, 7) },
+  { id: "lane-2", direction: "ltr", duration: 43, skills: SKILLS.slice(7, 14) },
+  { id: "lane-3", direction: "rtl", duration: 31, skills: SKILLS.slice(14, 21) },
+];
+
+function SkillRiverItem({ skill }: { skill: Skill }) {
+  return (
+    <li className="hk-river__item">
+      <img
+        className="hk-river__logo"
+        src={skill.logo}
+        alt=""
+        aria-hidden="true"
+        data-tone={skill.tone}
+        width={52}
+        height={52}
+        loading="eager"
+        decoding="async"
+        draggable={false}
+        onError={(event) => {
+          event.currentTarget.style.visibility = "hidden";
+        }}
+      />
+      <span className="hk-river__name">{skill.name}</span>
+    </li>
+  );
+}
+
+function SkillRiver({ still }: { still: boolean }) {
+  const riverRef = useRef<HTMLDivElement>(null);
+  const [manuallyPaused, setManuallyPaused] = useState(false);
+  const [heldLane, setHeldLane] = useState<string | null>(null);
+  const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(
+    () => typeof document === "undefined" || !document.hidden,
+  );
+
+  useEffect(() => {
+    const syncVisibility = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => document.removeEventListener("visibilitychange", syncVisibility);
+  }, []);
+
+  useEffect(() => {
+    const el = riverRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!heldLane) return;
+
+    const release = () => setHeldLane(null);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    return () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+    };
+  }, [heldLane]);
+
+  const paused = manuallyPaused || still || !inView || !tabVisible;
+
+  return (
+    <div
+      ref={riverRef}
+      className="hk-river"
+      data-paused={paused ? "true" : undefined}
+      data-reduced-motion={still ? "true" : undefined}
+    >
+      <div className="hk-river__controls">
+        <button
+          type="button"
+          className="hk-river__toggle"
+          onClick={() => setManuallyPaused((prev) => !prev)}
+          aria-pressed={manuallyPaused || still}
+          disabled={still}
+          aria-label={
+            still
+              ? "Automatic movement disabled by reduced-motion preference"
+              : `${manuallyPaused ? "Play" : "Pause"} skills river`
+          }
+        >
+          {manuallyPaused || still ? (
+            <Play aria-hidden="true" />
+          ) : (
+            <Pause aria-hidden="true" />
+          )}
+          <span>{still ? "Paused" : manuallyPaused ? "Play" : "Pause"}</span>
+        </button>
+      </div>
+
+      <div className="hk-river__lanes" aria-label="Skills">
+        {RIVER_LANES.map((lane) => (
+          <div
+            key={lane.id}
+            className="hk-river__lane"
+            data-direction={lane.direction}
+            data-held={heldLane === lane.id ? "true" : undefined}
+            style={{ "--river-duration": `${lane.duration}s` } as CSSProperties}
+            onPointerDown={(event) => {
+              if (still) return;
+              if (event.pointerType === "mouse" && event.button !== 0) return;
+              setHeldLane(lane.id);
+            }}
+          >
+            <div className="hk-river__track">
+              <ul className="hk-river__group">
+                {lane.skills.map((skill) => (
+                  <SkillRiverItem key={skill.id} skill={skill} />
+                ))}
+              </ul>
+              {!still && (
+                <ul className="hk-river__group" aria-hidden="true">
+                  {lane.skills.map((skill) => (
+                    <SkillRiverItem key={`clone-${skill.id}`} skill={skill} />
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ root */
 
 export function SkillField() {
   const wide = useWideCanvas();
   const parallax = usePointerParallax();
-  const reduce = useReducedMotion();
-  const still = Boolean(reduce);
+  const still = usePrefersReducedMotion();
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -335,24 +497,28 @@ export function SkillField() {
     <div
       className="hk-field"
       data-quiet={active ? "on" : undefined}
-      onPointerLeave={rest}
+      onPointerLeave={wide ? rest : undefined}
     >
-      {/* The field is decorative markup; the list below is the real content. */}
-      <div className="sr-only">
-        <p>Skills by category:</p>
-        {SKILL_CATEGORIES.map((category) => (
-          <div key={category.id}>
-            <p>{category.label}</p>
-            <ul>
-              {SKILLS.filter((skill) => skill.category === category.id).map(
-                (skill) => (
-                  <li key={skill.id}>{skill.name}</li>
-                ),
-              )}
-            </ul>
-          </div>
-        ))}
-      </div>
+      {/* On desktop the canvas is positioned visually; the list below keeps
+          category order for screen readers. Below 64rem, SkillRiver exposes
+          each skill once directly in its primary lane lists. */}
+      {wide && (
+        <div className="sr-only">
+          <p>Skills by category:</p>
+          {SKILL_CATEGORIES.map((category) => (
+            <div key={category.id}>
+              <p>{category.label}</p>
+              <ul>
+                {SKILLS.filter((skill) => skill.category === category.id).map(
+                  (skill) => (
+                    <li key={skill.id}>{skill.name}</li>
+                  ),
+                )}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
 
       {wide ? (
         <div
@@ -418,39 +584,7 @@ export function SkillField() {
             })}
         </div>
       ) : (
-        <div className="hk-field__groups">
-          {SKILL_CATEGORIES.map((category, ci) => (
-            <motion.div
-              key={category.id}
-              className="hk-field__group"
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.7, ease: EASE, delay: capped(ci, 0.07, 0.35) }}
-            >
-              <p className="hk-field__tag">
-                <span className="hk-field__tag-index">{category.index}</span>
-                <span>/</span>
-                <span>{category.label}</span>
-              </p>
-              <div className="hk-field__rows">
-                {skillsByCategory(category.id).map((skill, i) => (
-                  <SkillItem
-                    key={skill.id}
-                    skill={skill}
-                    index={i}
-                    active={active === skill.id}
-                    px={sx}
-                    py={sy}
-                    still={still}
-                    parallax={false}
-                    onHoverChange={setActive}
-                  />
-                ))}
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        <SkillRiver still={still} />
       )}
     </div>
   );

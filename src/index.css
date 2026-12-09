@@ -43,6 +43,9 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Studio additions */
+  --color-mist-white: var(--mist-white);
+  --color-deep-navy: var(--deep-navy);
+  --color-cobalt-blue: var(--cobalt-blue);
   --color-clay: var(--clay);
   --color-clay-foreground: var(--clay-foreground);
   /* The text-safe copper. Without this mapping `text-clay-deep` /
@@ -56,66 +59,54 @@
   --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
 }
 
-/* CHANGE VALUES FOR THEME — Studio: warm paper, charcoal ink, copper accent.
-   One palette drives every section; the hero carries the dark side of the
-   same system (#0D1012) via its own scoped tokens in HeroSection.css.
-
-   Accessibility map (WCAG, measured on the paper/sand grounds):
-   - ink #1D1B18 ............ 15.8:1 paper, 14.8:1 sand — any size
-   - secondary #6F6A63 ...... 4.9:1 paper, 4.6:1 sand — body copy, labels
-   - soft #9A948C ........... 2.8:1 — decorative / >=24px display only
-   - accent #B86543 ......... 3.9:1 — rules, dots, large display accents
-   - deep #8F4C35 ........... 5.9:1 paper, 5.6:1 sand — accent as TEXT
-   The text-safe accent is --clay-deep; raw --clay never carries small text. */
+/* One palette drives every section. */
 :root {
-  --radius: 0.25rem;
-  --background: #f7f5f1;
-  --foreground: #1d1b18;
-  --card: #f1eee8;
-  --card-foreground: #1d1b18;
-  --popover: #f1eee8;
-  --popover-foreground: #1d1b18;
-  --primary: #1d1b18;
-  --primary-foreground: #f7f5f1;
-  --secondary: #f1eee8;
-  --secondary-foreground: #1d1b18;
-  --muted: #f1eee8;
-  --muted-foreground: #6f6a63;
-  --accent: #eae6de;
-  --accent1:rgba(252, 252, 252, 0.338);
-  --accent-foreground: #1d1b18;
-  --destructive: oklch(0.577 0.166 27.325);
-  --border: rgba(29, 27, 24, 0.14);
-  --input: rgba(29, 27, 24, 0.14);
-  --ring: #8f4c35;
-  --chart-1: #b86543;
-  --chart-2: #55636f;
-  --chart-3: #43505c;
-  --chart-4: #c2a15a;
-  --chart-5: #8f4c35;
-  --sidebar: #f1eee8;
-  --sidebar-foreground: #1d1b18;
-  --sidebar-primary: #1d1b18;
-  --sidebar-primary-foreground: #f7f5f1;
-  --sidebar-accent: #eae6de;
-  --sidebar-accent-foreground: #1d1b18;
-  --sidebar-border: rgba(29, 27, 24, 0.14);
-  --sidebar-ring: #8f4c35;
+  --mist-white: #F3F5F9;
+  --deep-navy: #14213D;
+  --cobalt-blue: #2F52D0;
 
-  /* Studio additions. --clay is the accent for rules, dots, fills under
-     large type; --clay-deep is the same hue stepped dark enough to carry
-     small text on both paper and sand. */
-  --clay: #b86543;
-  --clay-deep: #8f4c35;
-  --clay-foreground: #ffffff;
-  --sand: #f1eee8;
-  --ink: #1d1b18;
-  /* The dark side of the palette: the hero and any inverted band. */
-  --ink-deep: #0d1012;
-  --paper: #f7f5f1;
-  /* Quietest voice. Below 24px it fails AA (2.8:1), so it is reserved
-     for display-scale metadata. */
-  --muted-soft: #9a948c;
+  --radius: 0.25rem;
+  --background: var(--mist-white);
+  --foreground: var(--deep-navy);
+  --card: var(--mist-white);
+  --card-foreground: var(--deep-navy);
+  --popover: var(--mist-white);
+  --popover-foreground: var(--deep-navy);
+  --primary: var(--deep-navy);
+  --primary-foreground: var(--mist-white);
+  --secondary: color-mix(in srgb, var(--deep-navy) 5%, transparent);
+  --secondary-foreground: var(--deep-navy);
+  --muted: color-mix(in srgb, var(--deep-navy) 5%, transparent);
+  --muted-foreground: color-mix(in srgb, var(--deep-navy) 86%, transparent);
+  --accent: color-mix(in srgb, var(--cobalt-blue) 10%, transparent);
+  --accent1: var(--mist-white);
+  --accent-foreground: var(--deep-navy);
+  --destructive: var(--cobalt-blue);
+  --border: color-mix(in srgb, var(--deep-navy) 15%, transparent);
+  --input: color-mix(in srgb, var(--deep-navy) 15%, transparent);
+  --ring: var(--cobalt-blue);
+  --chart-1: var(--cobalt-blue);
+  --chart-2: var(--deep-navy);
+  --chart-3: color-mix(in srgb, var(--cobalt-blue) 55%, transparent);
+  --chart-4: color-mix(in srgb, var(--deep-navy) 65%, transparent);
+  --chart-5: var(--cobalt-blue);
+  --sidebar: var(--mist-white);
+  --sidebar-foreground: var(--deep-navy);
+  --sidebar-primary: var(--deep-navy);
+  --sidebar-primary-foreground: var(--mist-white);
+  --sidebar-accent: color-mix(in srgb, var(--cobalt-blue) 10%, transparent);
+  --sidebar-accent-foreground: var(--deep-navy);
+  --sidebar-border: color-mix(in srgb, var(--deep-navy) 15%, transparent);
+  --sidebar-ring: var(--cobalt-blue);
+
+  --clay: var(--cobalt-blue);
+  --clay-deep: var(--cobalt-blue);
+  --clay-foreground: var(--mist-white);
+  --sand: var(--mist-white);
+  --ink: var(--deep-navy);
+  --ink-deep: var(--deep-navy);
+  --paper: var(--mist-white);
+  --muted-soft: color-mix(in srgb, var(--deep-navy) 76%, transparent);
 
   /* -------------------------------------------------------------
      ONE TYPE SCALE. Declared here, once, for the whole site.
@@ -146,47 +137,73 @@
 }
 
 .dark {
-  --background: #0d1012;
-  --foreground: #f7f5f1;
-  --card: #14181b;
-  --card-foreground: #f7f5f1;
-  --popover: #14181b;
-  --popover-foreground: #f7f5f1;
-  --primary: #f7f5f1;
-  --primary-foreground: #0d1012;
-  --secondary: #14181b;
-  --secondary-foreground: #f7f5f1;
-  --muted: #14181b;
-  --muted-foreground: #a9a49c;
-  --accent: #1a1f23;
-  --accent-foreground: #f7f5f1;
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: rgba(255, 255, 255, 0.12);
-  --input: rgba(255, 255, 255, 0.16);
-  --ring: #c9825f;
-  --chart-1: #c9825f;
-  --chart-2: #7d8b98;
-  --chart-3: #66788a;
-  --chart-4: #d1b06b;
-  --chart-5: #d08a63;
-  --sidebar: #14181b;
-  --sidebar-foreground: #f7f5f1;
-  --sidebar-primary: #c9825f;
-  --sidebar-primary-foreground: #0d1012;
-  --sidebar-accent: #1a1f23;
-  --sidebar-accent-foreground: #f7f5f1;
-  --sidebar-border: rgba(255, 255, 255, 0.12);
-  --sidebar-ring: #c9825f;
+  --background: var(--deep-navy);
+  --foreground: var(--mist-white);
+  --card: color-mix(in srgb, var(--deep-navy) 92%, transparent);
+  --card-foreground: var(--mist-white);
+  --popover: color-mix(in srgb, var(--deep-navy) 92%, transparent);
+  --popover-foreground: var(--mist-white);
+  --primary: var(--mist-white);
+  --primary-foreground: var(--deep-navy);
+  --secondary: color-mix(in srgb, var(--mist-white) 8%, transparent);
+  --secondary-foreground: var(--mist-white);
+  --muted: color-mix(in srgb, var(--mist-white) 8%, transparent);
+  --muted-foreground: color-mix(in srgb, var(--mist-white) 80%, transparent);
+  --accent: color-mix(in srgb, var(--cobalt-blue) 20%, transparent);
+  --accent-foreground: var(--mist-white);
+  --destructive: var(--cobalt-blue);
+  --border: color-mix(in srgb, var(--mist-white) 15%, transparent);
+  --input: color-mix(in srgb, var(--mist-white) 15%, transparent);
+  --ring: var(--mist-white);
+  --chart-1: var(--cobalt-blue);
+  --chart-2: var(--mist-white);
+  --chart-3: color-mix(in srgb, var(--cobalt-blue) 70%, transparent);
+  --chart-4: color-mix(in srgb, var(--mist-white) 65%, transparent);
+  --chart-5: var(--cobalt-blue);
+  --sidebar: color-mix(in srgb, var(--deep-navy) 92%, transparent);
+  --sidebar-foreground: var(--mist-white);
+  --sidebar-primary: var(--cobalt-blue);
+  --sidebar-primary-foreground: var(--mist-white);
+  --sidebar-accent: color-mix(in srgb, var(--cobalt-blue) 20%, transparent);
+  --sidebar-accent-foreground: var(--mist-white);
+  --sidebar-border: color-mix(in srgb, var(--mist-white) 15%, transparent);
+  --sidebar-ring: var(--mist-white);
 
-  /* On charcoal the copper steps lighter so it can still carry text. */
-  --clay: #c9825f;
-  --clay-deep: #d08a63;
-  --clay-foreground: #0d1012;
-  --sand: #14181b;
-  --ink: #f7f5f1;
-  --ink-deep: #0d1012;
-  --paper: #f7f5f1;
-  --muted-soft: #8a857e;
+  --clay: var(--cobalt-blue);
+  --clay-deep: var(--mist-white);
+  --clay-foreground: var(--mist-white);
+  --sand: var(--deep-navy);
+  --ink: var(--mist-white);
+  --ink-deep: var(--deep-navy);
+  --paper: var(--mist-white);
+  --muted-soft: color-mix(in srgb, var(--mist-white) 76%, transparent);
+}
+
+#contact {
+  --background: var(--deep-navy);
+  --foreground: var(--mist-white);
+  --card: color-mix(in srgb, var(--deep-navy) 92%, transparent);
+  --card-foreground: var(--mist-white);
+  --popover: var(--deep-navy);
+  --popover-foreground: var(--mist-white);
+  --primary: var(--cobalt-blue);
+  --primary-foreground: var(--mist-white);
+  --secondary: color-mix(in srgb, var(--mist-white) 8%, transparent);
+  --secondary-foreground: var(--mist-white);
+  --muted: color-mix(in srgb, var(--mist-white) 8%, transparent);
+  --muted-foreground: color-mix(in srgb, var(--mist-white) 80%, transparent);
+  --accent: color-mix(in srgb, var(--cobalt-blue) 20%, transparent);
+  --accent-foreground: var(--mist-white);
+  --border: color-mix(in srgb, var(--mist-white) 15%, transparent);
+  --input: color-mix(in srgb, var(--mist-white) 15%, transparent);
+  --ring: var(--mist-white);
+  --clay: var(--cobalt-blue);
+  --clay-deep: var(--mist-white);
+  --clay-foreground: var(--mist-white);
+  --sand: var(--deep-navy);
+  --ink: var(--mist-white);
+  background-color: var(--deep-navy);
+  color: var(--mist-white);
 }
 
 ::-webkit-scrollbar {
@@ -216,7 +233,7 @@
   #root {
     width: 100%;
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -232,7 +249,8 @@
     cursor: pointer;
   }
   ::selection {
-    background: rgba(184, 101, 67, 0.24);
+    background: var(--cobalt-blue);
+    color: var(--mist-white);
   }
 }
 
@@ -246,9 +264,9 @@
   .navbar-gutter {
     padding-left: max(1.25rem, env(safe-area-inset-left));
     padding-right: max(1.25rem, env(safe-area-inset-right));
-    background: var(--accent1);
+    background: var(--mist-white);
     backdrop-filter: blur(5px);
-    border: 1.5px solid rgba(29, 27, 24, 0.28);
+    border: 1.5px solid color-mix(in srgb, var(--deep-navy) 28%, transparent);
     border-radius: 7px;
   }
 
