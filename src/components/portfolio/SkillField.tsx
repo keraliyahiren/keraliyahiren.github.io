@@ -209,12 +209,12 @@ function SkillItem({
               }}
             />
             <span className="hk-field__name">{skill.name}</span>
-            <span className="hk-field__tip" aria-hidden="true">
+            {/* <span className="hk-field__tip" aria-hidden="true">
               <span className="hk-field__tip-name">{skill.name}</span>
               <span className="hk-field__tip-cat">
                 {CATEGORY_LABEL[skill.category]}
               </span>
-            </span>
+            </span> */}
           </div>
         </motion.div>
       </motion.div>
@@ -391,7 +391,7 @@ function SkillRiver({ still }: { still: boolean }) {
       data-reduced-motion={still ? "true" : undefined}
     >
       <div className="hk-river__controls">
-        <button
+        {/* <button
           type="button"
           className="hk-river__toggle"
           onClick={() => setManuallyPaused((prev) => !prev)}
@@ -409,7 +409,7 @@ function SkillRiver({ still }: { still: boolean }) {
             <Pause aria-hidden="true" />
           )}
           <span>{still ? "Paused" : manuallyPaused ? "Play" : "Pause"}</span>
-        </button>
+        </button> */}
       </div>
 
       <div className="hk-river__lanes" aria-label="Skills">

@@ -379,7 +379,7 @@ export function ProjectIndex({
       <div className="pj-stage">
         <div className="pj-stage__header">
           <div className="pj-stage__title">{header}</div>
-          <button
+          {/* <button
             type="button"
             className="pj-marquee__toggle"
             onClick={() => setManuallyPaused((paused) => !paused)}
@@ -397,7 +397,7 @@ export function ProjectIndex({
             <span>
               {reducedMotion ? "Paused" : manuallyPaused ? "Play" : "Pause"}
             </span>
-          </button>
+          </button> */}
         </div>
 
         <div className="pj-marquee">
