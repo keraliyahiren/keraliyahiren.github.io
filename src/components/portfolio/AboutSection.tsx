@@ -1,5 +1,4 @@
 import { keywords } from "@/lib/experience-data";
-import { SectionSnowDecoration } from "@/components/portfolio/ChristmasSeasonal";
 import { motion } from "framer-motion";
 import "./about.css";
 

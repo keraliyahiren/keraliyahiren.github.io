@@ -74,6 +74,110 @@ export const education: TimelineEntry = {
  */
 export const timeline: TimelineEntry[] = [education, ...experiences];
 
+export type CareerStageTheme = "navy" | "mist";
+
+export type CareerStage = {
+  id: string;
+  year: string;
+  category: "Education" | "Experience";
+  theme: CareerStageTheme;
+  title: string;
+  roleOrDegree: string;
+  org: string;
+  dates: string;
+  description: string;
+  points: string[];
+  link?: { label: string; to: string };
+};
+
+export const CAREER_TICKS = ["2022", "2023", "2024", "2025", "2026"] as const;
+export type CareerTick = (typeof CAREER_TICKS)[number];
+
+/** Five ordered Career Rail stages derived strictly from the portfolio facts above. */
+export const careerStages: CareerStage[] = [
+  {
+    id: "bca-start",
+    year: "2022",
+    category: "Education",
+    theme: "navy",
+    title: "Started BCA",
+    roleOrDegree: education.headline,
+    org: education.org,
+    dates: "2022",
+    description:
+      "Started my Bachelor of Computer Applications at Silver Oak University, Ahmedabad.",
+    points: [
+      "Learned web development with HTML, CSS, JavaScript, PHP, MySQL, and Bootstrap.",
+    ],
+  },
+  {
+    id: "bca-complete",
+    year: "2025",
+    category: "Education",
+    theme: "navy",
+    title: "Krushi Manch & BCA Completed",
+    roleOrDegree: education.headline,
+    org: education.org,
+    dates: "2022 — 2025",
+    description:
+      "Completed my BCA degree in 2025 and built the final-year project Krushi Manch with a team of four.",
+    points: [
+      "Built final-year project Krushi Manch with a team of four.",
+      "Completed BCA at Silver Oak University, Ahmedabad.",
+    ],
+    link: education.link,
+  },
+  {
+    id: "rubixe-start",
+    year: "2025",
+    category: "Experience",
+    theme: "mist",
+    title: "Data Science Consultant Intern",
+    roleOrDegree: experiences[0].headline,
+    org: experiences[0].org,
+    dates: "Aug 2025",
+    description:
+      "Joined Rubixe in August 2025 as a Data Science Consultant Intern for a six-month internship.",
+    points: [
+      "Worked across proof-of-concept and client engagements.",
+      "Prepared data, built features, and trained and tested models.",
+    ],
+  },
+  {
+    id: "rubixe-churn",
+    year: "2025–26",
+    category: "Experience",
+    theme: "mist",
+    title: "Customer Churn Client Project",
+    roleOrDegree: experiences[0].headline,
+    org: experiences[0].org,
+    dates: "Aug 2025 — Feb 2026",
+    description:
+      "Worked on the Customer Churn client project across data preparation, feature engineering, and modeling.",
+    points: [
+      "Delivered the Customer Churn client project.",
+      "Cleaned data and engineered features.",
+      "Built and evaluated classification and regression models.",
+    ],
+  },
+  {
+    id: "rubixe-capstones",
+    year: "2026",
+    category: "Experience",
+    theme: "mist",
+    title: "Rubixe Capstones & Completion",
+    roleOrDegree: experiences[0].headline,
+    org: experiences[0].org,
+    dates: "2026 · Ended Feb 2026 (6 months)",
+    description:
+      "Completed four Rubixe capstones and concluded the six-month internship in February 2026.",
+    points: [
+      "Completed capstones on loan default, insurance claims, vaccine prediction and COVID-19 forecasting.",
+      "Internship ended in Feb 2026 (6 months).",
+    ],
+  },
+];
+
 /**
  * The credentials. `issuer` is the short label the Certifications ledger
  * sets in uppercase — it is required because `org` is sometimes the full
