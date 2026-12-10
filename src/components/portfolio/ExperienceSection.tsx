@@ -1,238 +1,387 @@
-/* ExperienceSection — the editorial vertical career timeline.
+/**
+ * ExperienceSection — pinned "Career Rail" on desktop (1024px+ when stage fits
+ * the viewport height) and a scroll-filled vertical stage list on tablet,
+ * mobile, short viewports, or reduced-motion preferences.
+ */
 
-On desktop, each milestone is a three-column row:
-
-    metadata | rail column | content
-
-The rail column owns the marker, and the single rail above the list is
-centred in that same column, which is why the markers and the rail
-cannot drift apart. On mobile, metadata and content share one column
-beside the rail.
-
-The content comes from src/lib/experience-data.ts — the degree, the
-certification and the role — so the three milestones keep a single
-source of truth. No new copy, colour or font is introduced here.
-*/
-
-import { education, experiences } from "@/lib/experience-data";
-import { SectionSnowDecoration } from "@/components/portfolio/ChristmasSeasonal";
+import {
+  CAREER_TICKS,
+  careerStages,
+  type CareerStage,
+} from "@/lib/experience-data";
 import {
   motion,
-  useReducedMotion,
+  useMotionValueEvent,
   useScroll,
   useTransform,
 } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import {
-  Award,
-  Briefcase,
-  GraduationCap,
-  type LucideIcon,
-} from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import "./experience.css";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-
-/**
- * The only entrance in the section: a fade and a small rise, applied to
- * the content blocks. The rail and the markers are never animated, so
- * the geometry of the timeline is identical before, during and after a
- * reveal. When the visitor asks for reduced motion the fade is kept and
- * the movement is dropped.
- */
-function rise(delay: number, still: boolean, distance = 16) {
-  return {
-    initial: still ? { opacity: 0 } : { opacity: 0, y: distance },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-80px" },
-    transition: {
-      duration: still ? 0.3 : 0.7,
-      ease: EASE,
-      delay: still ? 0 : delay,
-    },
-  };
-}
-
-/** The credentials named in the portfolio. */
-const certificationMilestone = {
-  id: "certification" as const,
-  category: "Certification" as const,
-  year: "Jun 2026" as const,
-  headline: "Certified Data Scientist\n& Data Science Foundation" as const,
-  org: "NASSCOM FutureSkills Prime (Gold, 95%) · IABAC" as const,
-  description:
-    "I earned a Gold score on the NASSCOM FutureSkills Prime Data Scientist test. I also earned the IABAC Data Science Foundation certificate. These build on what I learned at Rubixe." as const,
-};
-
-type MilestoneEntry = {
-  id: string;
-  category: string;
-  year: string;
-  headline: string;
-  org: string;
-  description: string;
-  meta?: string;
-  link?: { label: string; to: string };
-  points?: string[];
-};
-
-type MilestoneRow = {
-  n: string;
-  date: string;
-  category: string;
-  /** The marker glyph — one per milestone, in the rail column. */
-  icon: LucideIcon;
-  entry: MilestoneEntry;
-};
-
-const MILESTONES: MilestoneRow[] = [
-  {
-    n: "01",
-    date: education.year,
-    category: "Education",
-    icon: GraduationCap,
-    entry: education,
-  },
-  {
-    n: "02",
-    date: experiences[0].year,
-    category: "Experience",
-    icon: Briefcase,
-    entry: experiences[0],
-  },
-  {
-    n: "03",
-    date: certificationMilestone.year,
-    category: "Certification",
-    icon: Award,
-    entry: certificationMilestone,
-  },
-];
-
+const MIN_PIN_HEIGHT = 620;
 const HEADLINE_LINES = ["Experience that shaped", "how I work with data."];
 
-/* ------------------------------------------------------------- content */
+const pad = (value: number) => String(value).padStart(2, "0");
 
-function MilestoneContent({
-  entry,
-  expanded,
-  onToggle,
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  return reduced;
+}
+
+function useDesktopWidth() {
+  const [desktop, setDesktop] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 64rem)").matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 64rem)");
+    const sync = () => setDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  return desktop;
+}
+
+/* ------------------------------------------------------------------ list */
+
+function CareerListItem({
+  stage,
+  index,
+  total,
   still,
 }: {
-  entry: MilestoneEntry;
-  expanded: boolean;
-  onToggle: () => void;
+  stage: CareerStage;
+  index: number;
+  total: number;
   still: boolean;
 }) {
+  const itemRef = useRef<HTMLLIElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: itemRef,
+    offset: ["start 85%", "end 55%"],
+  });
+  const fillScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
   return (
-    <motion.div
-      className="experience-timeline__content"
-      {...rise(0.12, still, 20)}
+    <li
+      ref={itemRef}
+      className="experience-list__item"
+      data-theme={stage.theme}
     >
-      <h3 className="experience-timeline__title">
-        {entry.headline.split("\n").map((line, j) => (
-          <span key={j} className="experience-timeline__line">
-            {line}
+      <div className="experience-list__rail" aria-hidden="true">
+        <span className="experience-list__track" />
+        <motion.span
+          className="experience-list__fill"
+          style={still ? undefined : { scaleY: fillScaleY }}
+        />
+      </div>
+
+      <article className="experience-list__card">
+        <div className="experience-list__top">
+          <span className="experience-list__counter">
+            {pad(index + 1)} / {pad(total)}
           </span>
-        ))}
-      </h3>
+          <span className="experience-list__category">{stage.category}</span>
+        </div>
 
-      <p className="experience-timeline__org">{entry.org}</p>
+        <p className="experience-list__year">{stage.year}</p>
+        <h3 className="experience-list__title">{stage.title}</h3>
 
-      {entry.meta && (
-        <p className="experience-timeline__period">{entry.meta}</p>
-      )}
+        <div className="experience-list__details">
+          <h4 className="experience-list__role">{stage.roleOrDegree}</h4>
+          <p className="experience-list__meta">
+            <span>{stage.org}</span>
+            <span aria-hidden="true"> · </span>
+            <span>{stage.dates}</span>
+          </p>
+          <p className="experience-list__desc">{stage.description}</p>
 
-      <p className="experience-timeline__desc">{entry.description}</p>
+          {stage.points.length > 0 && (
+            <ul className="experience-list__points">
+              {stage.points.map((point) => (
+                <li key={point} className="experience-list__point">
+                  {point}
+                </li>
+              ))}
+            </ul>
+          )}
 
-      {entry.link && (
-        <a href={entry.link.to} className="experience-timeline__link">
-          <span className="experience-timeline__link-label experience-timeline__link-label--sentence">
-            Final-year project
-          </span>
-          <span className="experience-timeline__link-name">
-            {entry.link.label}
-          </span>
-        </a>
-      )}
-
-      {entry.points && (
-        <>
-          <button
-            type="button"
-            className="experience-timeline__link experience-timeline__toggle"
-            aria-expanded={expanded}
-            aria-controls={`${entry.id}-points`}
-            aria-label={`${expanded ? "Hide" : "Show"} responsibilities for ${entry.headline}`}
-            onClick={onToggle}
-          >
-            <span className="experience-timeline__link-label">
-              VIEW RESPONSIBILITIES
-            </span>
-            <span className="experience-timeline__link-name" aria-hidden="true">
-              {expanded ? "−" : "+"}
-            </span>
-          </button>
-
-          <ul
-            id={`${entry.id}-points`}
-            className="experience-timeline__points"
-            hidden={!expanded}
-          >
-            {entry.points.map((point) => (
-              <li key={point} className="experience-timeline__point">
-                {point}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </motion.div>
+          {stage.link && (
+            <a href={stage.link.to} className="experience-list__link">
+              <span>Final-year project: {stage.link.label}</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </article>
+    </li>
   );
 }
 
-/* ------------------------------------------------------------- section */
+/* ----------------------------------------------------------- pinned rail */
 
-export function ExperienceSection() {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const still = Boolean(useReducedMotion());
-  const timelineRef = useRef<HTMLDivElement | null>(null);
+function PinnedCareerRail({
+  onHeightInsufficient,
+}: {
+  onHeightInsufficient: (neededHeight: number) => void;
+}) {
+  const runwayRef = useRef<HTMLDivElement | null>(null);
+  const stickyRef = useRef<HTMLDivElement | null>(null);
+  const lastScrollProgressRef = useRef(0);
 
-  const toggle = useCallback((id: string) => {
-    setExpandedId((prev) => (prev === id ? null : id));
+  const [scrollStageIndex, setScrollStageIndex] = useState(0);
+  const [keyboardStageIndex, setKeyboardStageIndex] = useState<number | null>(
+    null,
+  );
+
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ["start start", "end end"],
+  });
+
+  const railScaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const markerX = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const delta = Math.abs(latest - lastScrollProgressRef.current);
+    lastScrollProgressRef.current = latest;
+    if (delta > 0.002) {
+      setKeyboardStageIndex(null);
+    }
+
+    const next = Math.min(
+      careerStages.length - 1,
+      Math.max(0, Math.floor(latest * careerStages.length)),
+    );
+    setScrollStageIndex((prev) => (prev === next ? prev : next));
+  });
+
+  useEffect(() => {
+    const stickyEl = stickyRef.current;
+    if (!stickyEl) return;
+
+    const checkFit = () => {
+      if (stickyEl.scrollHeight > window.innerHeight + 2) {
+        onHeightInsufficient(stickyEl.scrollHeight + 16);
+      }
+    };
+
+    const frame = window.requestAnimationFrame(checkFit);
+    if (typeof ResizeObserver === "undefined") {
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    const observer = new ResizeObserver(checkFit);
+    observer.observe(stickyEl);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [onHeightInsufficient]);
+
+  const activeIndex = keyboardStageIndex ?? scrollStageIndex;
+  const activeStage = careerStages[activeIndex];
+
+  const scrollToTick = useCallback((tickIndex: number) => {
+    setKeyboardStageIndex(null);
+    const runway = runwayRef.current;
+    if (!runway) return;
+
+    const rect = runway.getBoundingClientRect();
+    const runwayTop = rect.top + window.scrollY;
+    const scrollable = Math.max(0, runway.offsetHeight - window.innerHeight);
+    const fraction = tickIndex / (CAREER_TICKS.length - 1);
+    const targetY = runwayTop + fraction * scrollable;
+
+    window.scrollTo({ top: targetY, behavior: "smooth" });
   }, []);
 
-  /* The rail animates with the scroll, not with time: it starts drawing
-     as the timeline's top edge enters the viewport and is complete once
-     its last milestone has reached the middle of the screen. */
-  const { scrollYProgress } = useScroll({
-    target: timelineRef,
-    offset: ["start end", "end center"],
-  });
-  const railScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  return (
+    <div ref={runwayRef} className="experience-rail__runway">
+      <div
+        ref={stickyRef}
+        className="experience-rail__sticky"
+        data-theme={activeStage.theme}
+      >
+        <div className="page-container experience-rail__inner">
+          <div className="experience-rail__topbar">
+            <span className="experience-rail__category">
+              {activeStage.category}
+            </span>
+            <span className="experience-rail__counter" aria-live="polite">
+              {pad(activeIndex + 1)} / {pad(careerStages.length)}
+            </span>
+          </div>
+
+          <ol className="experience-rail__stages">
+            {careerStages.map((stage, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <motion.li
+                  key={stage.id}
+                  className="experience-rail__stage"
+                  data-active={isActive ? "true" : "false"}
+                  tabIndex={0}
+                  onFocus={() => setKeyboardStageIndex(index)}
+                  initial={false}
+                  animate={
+                    isActive
+                      ? { opacity: 1, y: 0 }
+                      : { opacity: 0, y: 18 }
+                  }
+                  transition={{ duration: 0.42, ease: EASE }}
+                >
+                  <div className="experience-rail__left">
+                    <p className="experience-rail__year">{stage.year}</p>
+                    <h3 className="experience-rail__title">{stage.title}</h3>
+                  </div>
+
+                  <div className="experience-rail__right">
+                    <h4 className="experience-rail__role">
+                      {stage.roleOrDegree}
+                    </h4>
+                    <p className="experience-rail__meta">
+                      <span>{stage.org}</span>
+                      <span aria-hidden="true"> · </span>
+                      <span>{stage.dates}</span>
+                    </p>
+                    <p className="experience-rail__desc">{stage.description}</p>
+
+                    {stage.points.length > 0 && (
+                      <ul className="experience-rail__points">
+                        {stage.points.map((point) => (
+                          <li key={point} className="experience-rail__point">
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {stage.link && (
+                      <a
+                        href={stage.link.to}
+                        className="experience-rail__link"
+                        onFocus={() => setKeyboardStageIndex(index)}
+                      >
+                        <span>Final-year project: {stage.link.label}</span>
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </motion.li>
+              );
+            })}
+          </ol>
+
+          <nav
+            className="experience-rail__bar"
+            aria-label="Career timeline years"
+          >
+            <div className="experience-rail__track-wrap" aria-hidden="true">
+              <span className="experience-rail__track" />
+              <motion.span
+                className="experience-rail__progress"
+                style={{ scaleX: railScaleX }}
+              />
+              <motion.span
+                className="experience-rail__marker-mover"
+                style={{ x: markerX }}
+              >
+                <span className="experience-rail__marker-dot" />
+              </motion.span>
+            </div>
+
+            <div className="experience-rail__ticks">
+              {CAREER_TICKS.map((tick, tickIndex) => {
+                const isCurrent = tickIndex === activeIndex;
+                return (
+                  <button
+                    key={tick}
+                    type="button"
+                    className="experience-rail__tick"
+                    data-current={isCurrent ? "true" : undefined}
+                    aria-current={isCurrent ? "step" : undefined}
+                    aria-label={`Jump to ${tick} on career rail`}
+                    onClick={() => scrollToTick(tickIndex)}
+                  >
+                    <span className="experience-rail__tick-dot" aria-hidden="true" />
+                    <span className="experience-rail__tick-label">{tick}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------- section */
+
+export function ExperienceSection() {
+  const desktop = useDesktopWidth();
+  const still = usePrefersReducedMotion();
+  const requiredHeightRef = useRef(MIN_PIN_HEIGHT);
+  const [fitsHeight, setFitsHeight] = useState(
+    () => typeof window === "undefined" || window.innerHeight >= MIN_PIN_HEIGHT,
+  );
+
+  useEffect(() => {
+    const syncHeight = () => {
+      setFitsHeight(window.innerHeight >= requiredHeightRef.current);
+    };
+    syncHeight();
+    window.addEventListener("resize", syncHeight);
+    return () => window.removeEventListener("resize", syncHeight);
+  }, []);
+
+  const handleHeightInsufficient = useCallback((neededHeight: number) => {
+    requiredHeightRef.current = Math.max(requiredHeightRef.current, neededHeight);
+    setFitsHeight(false);
+  }, []);
+
+  const usePinned = desktop && !still && fitsHeight;
 
   return (
     <section
       className="experience-section"
       aria-labelledby="experience-heading"
     >
-      {/* page-container: the header sits on the page's left edge, with
-          About, Certifications and Contact. */}
       <header className="page-container experience-header">
-        <motion.div className="experience-marker" {...rise(0, still)}>
+        <div className="experience-marker">
           <span className="experience-marker__index">04</span>
           <span className="experience-marker__rule" />
           <span className="experience-label">Experience</span>
-        </motion.div>
+        </div>
 
-        <motion.h2
-          id="experience-heading"
-          className="experience-headline xmas-heading"
-          {...rise(0.06, still, 22)}
-        >
-          <SectionSnowDecoration />
+        <h2 id="experience-heading" className="experience-headline">
           {HEADLINE_LINES.map((line, i) => (
-            <span key={i} className="experience-headline__line">
+            <span key={line} className="experience-headline__line">
               {i === 1 ? (
                 <span className="experience-headline__accent">{line}</span>
               ) : (
@@ -240,60 +389,26 @@ export function ExperienceSection() {
               )}
             </span>
           ))}
-        </motion.h2>
+        </h2>
       </header>
 
-      <div className="experience-timeline" ref={timelineRef}>
-        {/* One rail for the whole timeline. It is centred in the same
-            grid column that holds the markers, so its centre and their
-            centres are a single coordinate at all three milestones. */}
-        <span className="experience-timeline__rail" aria-hidden="true" />
-
-        {/* The same line, drawn in the accent colour as the section
-            scrolls. Static and complete when motion is reduced. */}
-        <motion.span
-          className="experience-timeline__fill"
-          aria-hidden="true"
-          style={still ? undefined : { scaleY: railScale }}
-        />
-
-        <ol className="experience-timeline__list">
-          {MILESTONES.map((milestone) => (
-            <li key={milestone.entry.id} className="experience-timeline__row">
-              {/* The metadata fades in place: no rise, so the date is
-                  never visually offset from its marker. */}
-              <motion.div
-                className="experience-timeline__meta"
-                {...rise(0.04, still, 0)}
-              >
-                <span className="experience-timeline__date">
-                  {milestone.date}
-                </span>
-                <span className="experience-timeline__category">
-                  {milestone.n} / {milestone.category}
-                </span>
-              </motion.div>
-
-              {/* The real marker: one per milestone, in the rail column,
-                  never a pseudo-element and never absolutely placed. */}
-              <div className="experience-timeline__marker" aria-hidden="true">
-                <span className="experience-timeline__icon">
-                  {/* Sized from --tl-icon in CSS; this is the
-                      no-stylesheet fallback. */}
-                  <milestone.icon size={16} strokeWidth={1.5} />
-                </span>
-              </div>
-
-              <MilestoneContent
-                entry={milestone.entry}
-                expanded={expandedId === milestone.entry.id}
-                onToggle={() => toggle(milestone.entry.id)}
+      {usePinned ? (
+        <PinnedCareerRail onHeightInsufficient={handleHeightInsufficient} />
+      ) : (
+        <div className="page-container experience-list-wrap">
+          <ol className="experience-list">
+            {careerStages.map((stage, index) => (
+              <CareerListItem
+                key={stage.id}
+                stage={stage}
+                index={index}
+                total={careerStages.length}
                 still={still}
               />
-            </li>
-          ))}
-        </ol>
-      </div>
+            ))}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,60 +1,38 @@
 /* =============================================================
-   Experience — the editorial vertical career timeline.
+   Experience — pinned "Career Rail" (1024px+) and vertical stage
+   list (<1024px, short viewports, or reduced motion).
 
-   Desktop: metadata | rail and marker | milestone card.
-   Mobile: rail and marker | metadata + milestone card.
-
-   The rail and markers share a grid track, so the spine stays aligned
-   as the layout changes. Colour and type stay within the global system.
+   Palette:
+     mist   #F3F5F9
+     navy   #14213D
+     cobalt #2F52D0
    ============================================================= */
 
 .experience-section {
+  --cr-mist: #f3f5f9;
+  --cr-navy: #14213d;
+  --cr-cobalt: #2f52d0;
+
   --experience-ink: var(--foreground);
   --experience-muted: var(--muted-foreground);
-  --experience-accent: var(--clay);
+  --experience-accent: var(--cr-cobalt);
   --experience-accent-text: var(--clay-deep);
   --experience-rule: var(--border);
 
-  --fs-label: var(--type-label);
-  --fs-category: var(--type-caption);
-  --fs-sm: var(--type-sm);
-  --fs-body: var(--type-base);
-  --fs-title: var(--type-display-md);
-  --fs-milestone: var(--type-display-md);
-
-  /* The timeline's own gutter — the header uses the page container
-     instead, and this is the padding the rail maths is measured from. */
-  --experience-pad: 1.25rem;
-
-  --tl-rail: 36px;
-  --tl-meta: clamp(9rem, 24vw, 15rem);
-
-  font-family: var(--font-sans);
   width: 100%;
   max-width: 100%;
-  /* The section rhythm every other band on the page uses. */
-  padding-block: clamp(90px, 9vw, 150px);
+  padding-top: clamp(90px, 9vw, 150px);
+  padding-bottom: clamp(48px, 6vw, 96px);
+  font-family: var(--font-sans);
 }
 
-/* ---------- header ---------- */
-
-/* The header keeps the page's own container (the "page-container"
-   utility, applied in the markup), so the eyebrow and the headline sit
-   on the same left edge as About, Certifications and Contact. */
-
-.experience-timeline {
-  width: 100%;
-  max-width: 1120px;
-  margin-inline: auto;
-  padding-inline: var(--experience-pad);
-}
+/* ---------- header (preserved section ID, index 04, heading) ---------- */
 
 .experience-header {
   display: flex;
   flex-direction: column;
   gap: clamp(1.25rem, 2.4vw, 1.75rem);
-  /* The band between the heading and the first marker. */
-  margin-bottom: clamp(70px, 7vw, 90px);
+  margin-bottom: clamp(44px, 5vw, 72px);
 }
 
 .experience-marker {
@@ -65,18 +43,18 @@
 
 .experience-marker__index {
   font-family: var(--font-display);
-  font-size: var(--fs-sm);
+  font-size: var(--type-sm);
   color: var(--experience-accent-text);
 }
 
 .experience-marker__rule {
-  height: 1px;
   width: 2.5rem;
+  height: 1px;
   background-color: var(--experience-rule);
 }
 
 .experience-label {
-  font-size: var(--fs-label);
+  font-size: var(--type-label);
   line-height: 1.1;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -86,11 +64,12 @@
 .experience-headline {
   margin: 0;
   font-family: var(--font-display);
+  font-size: var(--type-display-md);
   font-weight: 400;
-  font-size: var(--fs-title);
   line-height: 1.05;
   letter-spacing: -0.02em;
   text-align: left;
+  color: var(--experience-ink);
 }
 
 .experience-headline__line {
@@ -102,361 +81,563 @@
 }
 
 /* =============================================================
-   Timeline geometry
-
-   One X coordinate (--tl-rail-x) and one Y coordinate
-   (--tl-marker-center). The columns, the rail and the marker badge
-   are all derived from the same variables, so neither axis can drift.
-
-   --tl-line is the metadata's line box (--fs-sm × 1.4). The badge is
-   taller than that line, so it is centred on it: half of the
-   difference rides above the line (--tl-chip-offset, negative) and
-   the sheet is given exactly that much headroom (--tl-top-pad) so
-   the first badge is never clipped.
+   Desktop Pinned Career Rail (1024px+ when stage fits viewport)
    ============================================================= */
 
-.experience-timeline {
-  --tl-icon: 26px;
-  /* The thickness of the spine itself: the rail and the accent fill
-     share it, so the drawn part is never fatter than the track. */
-  --tl-stroke: 2px;
-  --tl-line: 1.225rem;
-  --tl-chip-offset: calc((var(--tl-line) - var(--tl-icon)) / 2);
-  --tl-top-pad: calc(-1 * var(--tl-chip-offset));
-  --tl-marker-center: calc(var(--tl-top-pad) + var(--tl-line) / 2);
-  --tl-rail-x: calc(var(--experience-pad) + var(--tl-meta) + var(--tl-rail) / 2);
-  --tl-meta-pad: clamp(1.25rem, 2.4vw, 2rem);
-  --tl-row-gap: clamp(3.5rem, 6vw, 5rem);
-
+.experience-rail__runway {
   position: relative;
-  padding-top: var(--tl-top-pad);
+  width: 100%;
+  height: 400svh;
 }
 
-/* ---------- the one rail ---------- */
+.experience-rail__sticky {
+  --stage-bg: var(--cr-navy);
+  --stage-fg: var(--cr-mist);
+  --stage-muted: color-mix(in srgb, var(--cr-mist) 82%, transparent);
+  --stage-rule: color-mix(in srgb, var(--cr-mist) 22%, transparent);
+  --stage-bullet: var(--cr-mist);
+  --stage-tick: color-mix(in srgb, var(--cr-mist) 68%, transparent);
+  --stage-tick-active: var(--cr-mist);
+  --stage-ring: var(--cr-mist);
 
-.experience-timeline__rail {
-  position: absolute;
-  left: var(--tl-rail-x);
-  top: var(--tl-marker-center);
-  bottom: 0;
-  width: var(--tl-stroke);
-  /* Half a width of offset: the rail centres itself whatever the
-     stroke is set to. */
-  transform: translateX(-50%);
-  /* The track the scroll-linked fill is drawn along. */
-  background: var(--experience-rule);
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 100svh;
+  height: 100svh;
+  padding-top: clamp(5.25rem, 8vh, 6.25rem);
+  padding-bottom: clamp(2rem, 4vh, 3rem);
+  box-sizing: border-box;
+  background-color: var(--stage-bg);
+  color: var(--stage-fg);
+  border-block: 1px solid var(--stage-rule);
+  transition:
+    background-color 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 480ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* The moving half of the rail: an accent line that draws itself from
-   the first milestone to the last while the section travels through the
-   viewport. Its scale is set in the component from scroll progress, so
-   there is no time-based CSS animation here and the reduced-motion case
-   simply renders it complete. */
-.experience-timeline__fill {
-  position: absolute;
-  /* No transform here — Framer Motion owns this element's transform for
-     the scroll-driven scale — so it is centred by offsetting exactly
-     half of its own width instead. */
-  left: calc(var(--tl-rail-x) - var(--tl-stroke) / 2);
-  top: var(--tl-marker-center);
-  bottom: 0;
-  width: var(--tl-stroke);
-  transform-origin: top;
-  background: var(--experience-accent);
+.experience-rail__sticky[data-theme="mist"] {
+  --stage-bg: var(--cr-mist);
+  --stage-fg: var(--cr-navy);
+  --stage-muted: color-mix(in srgb, var(--cr-navy) 82%, transparent);
+  --stage-rule: color-mix(in srgb, var(--cr-navy) 18%, transparent);
+  --stage-bullet: var(--cr-cobalt);
+  --stage-tick: color-mix(in srgb, var(--cr-navy) 65%, transparent);
+  --stage-tick-active: var(--cr-cobalt);
+  --stage-ring: var(--cr-mist);
 }
 
-/* ---------- the list and the rows ---------- */
+.experience-rail__inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(1.5rem, 3vh, 2.5rem);
+  min-height: 0;
+}
 
-.experience-timeline__list {
+.experience-rail__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--stage-rule);
+}
+
+.experience-rail__category {
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--stage-fg);
+}
+
+.experience-rail__counter {
+  font-family: var(--font-display);
+  font-size: var(--type-base);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--stage-muted);
+}
+
+/* Stacked stage deck — every stage stays in the DOM & <ol> for keyboard users */
+.experience-rail__stages {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  align-items: center;
   list-style: none;
   margin: 0;
   padding: 0;
+  min-height: 0;
 }
 
-.experience-timeline__row {
+.experience-rail__stage {
+  grid-area: 1 / 1;
   display: grid;
-  grid-template-columns: minmax(0, var(--tl-meta)) var(--tl-rail) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
   align-items: start;
-  column-gap: 0;
-  padding-bottom: var(--tl-row-gap);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  width: 100%;
+  pointer-events: none;
+  border-radius: 4px;
 }
 
-.experience-timeline__row:last-child {
-  padding-bottom: 0;
-}
-
-/* ---------- the rail column and marker badge ---------- */
-
-.experience-timeline__marker {
-  grid-column: 2;
-  grid-row: 1;
+.experience-rail__stage[data-active="true"] {
   position: relative;
-  /* Above the rail, so the badge always reads on top of the line. */
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  align-items: start;
-  min-width: 0;
+  z-index: 2;
+  pointer-events: auto;
 }
 
-/* A badge of the page ground with a clay ring, so the rail breaks
-   cleanly behind the glyph instead of running through its strokes.
-   No shadow, no fill colour, no surface of its own. */
-.experience-timeline__icon {
-  justify-self: center;
-  display: grid;
-  place-items: center;
-  width: var(--tl-icon);
-  height: var(--tl-icon);
-  /* Centres the badge on the metadata line above the title. */
-  margin-top: var(--tl-chip-offset);
-  border: 1px solid var(--experience-accent);
-  border-radius: 50%;
-  background: var(--background);
-  color: var(--experience-accent);
+.experience-rail__stage:focus-visible {
+  outline: 2px solid var(--stage-fg);
+  outline-offset: 10px;
 }
 
-/* The glyph scales with the badge rather than with a fixed size. */
-.experience-timeline__icon svg {
-  width: calc(var(--tl-icon) * 0.62);
-  height: calc(var(--tl-icon) * 0.62);
-}
-
-/* ---------- column 1 — date and category ---------- */
-
-.experience-timeline__meta {
-  grid-column: 1;
-  grid-row: 1;
+/* Left 40%: huge Fraunces year numeral + stage title */
+.experience-rail__left {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding-right: var(--tl-meta-pad);
+  gap: 0.85rem;
   min-width: 0;
-  text-align: right;
 }
 
-.experience-timeline__date {
+.experience-rail__year {
   margin: 0;
-  font-size: var(--fs-sm);
-  /* Keep in step with --tl-line: the badge is centred on this box. */
-  line-height: 1.4;
-  letter-spacing: 0.04em;
-  color: var(--experience-ink);
+  font-family: var(--font-display);
+  font-size: clamp(4.25rem, 8.2vw, 8.25rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--stage-fg);
 }
 
-.experience-timeline__category {
+.experience-rail__title {
   margin: 0;
-  font-size: var(--fs-category);
-  line-height: 1.4;
-  letter-spacing: 0.15em;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--stage-fg);
+  text-wrap: balance;
+}
+
+/* Right 60%: role/degree, org, dates, description, bullets */
+.experience-rail__right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding-top: 0.4rem;
+}
+
+.experience-rail__role {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--stage-fg);
+}
+
+.experience-rail__meta {
+  margin: 0;
+  font-size: var(--type-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--stage-muted);
+}
+
+.experience-rail__desc {
+  margin: 0.25rem 0 0;
+  max-width: 60ch;
+  font-size: var(--type-base);
+  line-height: 1.65;
+  color: var(--stage-muted);
+}
+
+.experience-rail__points {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-width: 60ch;
+}
+
+.experience-rail__point {
+  position: relative;
+  padding-left: 1.15rem;
+  font-size: var(--type-sm);
+  line-height: 1.6;
+  color: var(--stage-fg);
+}
+
+.experience-rail__point::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 0.5rem;
+  height: 1.5px;
+  background-color: var(--stage-bullet);
+}
+
+.experience-rail__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  margin-top: 0.45rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--stage-rule);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--experience-accent-text);
-}
-
-/* ---------- column 3 — the milestone ---------- */
-
-.experience-timeline__content {
-  grid-column: 3;
-  grid-row: 1;
-  min-width: 0;
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid var(--experience-rule);
-  border-left: 2px solid color-mix(in oklab, var(--experience-accent) 60%, var(--experience-rule));
-  border-radius: 2px;
-  background: color-mix(in oklab, var(--sand) 55%, var(--background));
+  text-decoration: none;
+  color: var(--stage-fg);
   transition: border-color 180ms ease;
 }
 
-.experience-timeline__content:hover {
-  border-color: color-mix(in oklab, var(--experience-accent) 55%, var(--experience-rule));
+.experience-rail__link:hover,
+.experience-rail__link:focus-visible {
+  border-bottom-color: var(--stage-fg);
 }
 
-.experience-timeline__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--fs-milestone);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-  color: var(--experience-ink);
-}
-
-.experience-timeline__line {
-  display: block;
-}
-
-.experience-timeline__org {
-  margin: 0.6rem 0 0;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  color: var(--experience-ink);
-}
-
-/* The role's dates — a different thing from the metadata column
-   above, which is why it has its own class. */
-.experience-timeline__period {
-  margin: 0.4rem 0 0;
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  color: var(--experience-muted);
-}
-
-.experience-timeline__desc {
-  margin: 0.7rem 0 0;
-  font-size: var(--fs-body);
-  line-height: 1.7;
-  color: var(--experience-muted);
-}
-
-.experience-timeline__link {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4em;
-  margin-top: 1.1rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  font-size: var(--fs-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-align: left;
-  color: var(--experience-accent-text);
-  text-decoration: none;
-}
-
-.experience-timeline__link:focus-visible {
-  outline: 2px solid var(--ring);
+.experience-rail__link:focus-visible {
+  outline: 2px solid var(--stage-fg);
   outline-offset: 4px;
   border-radius: 2px;
 }
 
-/* Links only ever change colour or underline — never position. */
-.experience-timeline__link:hover .experience-timeline__link-name,
-.experience-timeline__toggle:hover .experience-timeline__link-name {
-  text-decoration: underline;
+/* ---------- bottom horizontal rail (2022–2026) ---------- */
+
+.experience-rail__bar {
+  position: relative;
+  width: 100%;
+  padding-top: 0.5rem;
 }
 
-.experience-timeline__toggle {
-  margin-left: 0.05rem;
+.experience-rail__track-wrap {
+  position: relative;
+  /* Spans exactly from center of column 0 (10%) to center of column 4 (90%) */
+  width: 80%;
+  height: 2px;
+  margin-inline: auto;
+  margin-bottom: 0.75rem;
 }
 
-.experience-timeline__link-label {
-  color: var(--experience-muted);
+.experience-rail__track {
+  position: absolute;
+  inset: 0;
+  background-color: var(--stage-rule);
+  border-radius: 999px;
 }
 
-.experience-timeline__link-label--sentence {
-  letter-spacing: 0.02em;
-  text-transform: none;
+.experience-rail__progress {
+  position: absolute;
+  inset: 0;
+  background-color: var(--cr-cobalt);
+  border-radius: 999px;
+  transform-origin: left center;
 }
 
-.experience-timeline__link-name {
+.experience-rail__marker-mover {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.experience-rail__marker-dot {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background-color: var(--cr-cobalt);
+  border: 2px solid var(--stage-ring);
+  transform: translate(-50%, -50%);
+}
+
+.experience-rail__ticks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  width: 100%;
+}
+
+.experience-rail__tick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.35rem 0.25rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--stage-tick);
+  transition: color 220ms ease;
+}
+
+.experience-rail__tick:hover {
+  color: var(--stage-fg);
+}
+
+.experience-rail__tick[data-current="true"] {
+  color: var(--stage-tick-active);
+}
+
+.experience-rail__tick:focus-visible {
+  outline: 2px solid var(--stage-fg);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.experience-rail__tick-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  margin-top: -1.125rem;
+  margin-bottom: 0.35rem;
+  border-radius: 999px;
+  background-color: var(--stage-rule);
+  transition:
+    background-color 220ms ease,
+    transform 220ms ease;
+}
+
+.experience-rail__tick[data-current="true"] .experience-rail__tick-dot {
+  background-color: var(--cr-cobalt);
+  transform: scale(1.2);
+}
+
+.experience-rail__tick-label {
+  font-family: var(--font-sans);
+  font-size: var(--type-label);
   font-weight: 600;
-  color: var(--experience-ink);
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
 }
 
-.experience-timeline__points {
-  margin: 0.7rem 0 0;
+/* =============================================================
+   Vertical List (<1024px, short viewports, or reduced motion)
+   ============================================================= */
+
+.experience-list-wrap {
+  padding-top: 0.25rem;
+}
+
+.experience-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 4vw, 2.25rem);
+  margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--fs-body);
-  line-height: 1.7;
-  color: var(--experience-muted);
 }
 
-.experience-timeline__point {
+.experience-list__item {
+  --list-bg: var(--cr-navy);
+  --list-fg: var(--cr-mist);
+  --list-muted: color-mix(in srgb, var(--cr-mist) 82%, transparent);
+  --list-rule: color-mix(in srgb, var(--cr-mist) 22%, transparent);
+  --list-bullet: var(--cr-mist);
+
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  column-gap: clamp(1rem, 3vw, 1.5rem);
+  align-items: stretch;
+}
+
+.experience-list__item[data-theme="mist"] {
+  --list-bg: var(--cr-mist);
+  --list-fg: var(--cr-navy);
+  --list-muted: color-mix(in srgb, var(--cr-navy) 82%, transparent);
+  --list-rule: color-mix(in srgb, var(--cr-navy) 18%, transparent);
+  --list-bullet: var(--cr-cobalt);
+}
+
+.experience-list__rail {
   position: relative;
-  margin: 0 0 0.4rem;
-  padding-left: 1.1rem;
+  display: flex;
+  justify-content: center;
+  width: 10px;
 }
 
-.experience-timeline__point::before {
+.experience-list__track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--border);
+  border-radius: 999px;
+}
+
+.experience-list__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--cr-cobalt);
+  border-radius: 999px;
+  transform-origin: top center;
+}
+
+.experience-list__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--list-rule);
+  border-radius: 0.5rem;
+  background-color: var(--list-bg);
+  color: var(--list-fg);
+}
+
+.experience-list__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.experience-list__counter {
+  font-family: var(--font-display);
+  font-size: var(--type-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--list-muted);
+}
+
+.experience-list__category {
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--list-fg);
+}
+
+.experience-list__year {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 8vw, 4.5rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--list-fg);
+}
+
+.experience-list__title {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--list-fg);
+}
+
+.experience-list__details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--list-rule);
+}
+
+.experience-list__role {
+  margin: 0;
+  font-size: var(--type-base);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--list-fg);
+}
+
+.experience-list__meta {
+  margin: 0;
+  font-size: var(--type-sm);
+  color: var(--list-muted);
+}
+
+.experience-list__desc {
+  margin: 0.2rem 0 0;
+  font-size: var(--type-sm);
+  line-height: 1.65;
+  color: var(--list-muted);
+}
+
+.experience-list__points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experience-list__point {
+  position: relative;
+  padding-left: 1rem;
+  font-size: var(--type-sm);
+  line-height: 1.55;
+  color: var(--list-fg);
+}
+
+.experience-list__point::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.55em;
-  width: 6px;
-  height: 1px;
-  background-color: var(--experience-accent);
+  top: 0.7em;
+  width: 0.45rem;
+  height: 1.5px;
+  background-color: var(--list-bullet);
 }
 
-.experience-timeline__point:last-child {
-  margin-bottom: 0;
+.experience-list__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  margin-top: 0.4rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--list-rule);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--list-fg);
 }
 
-/* =============================================================
-   Tablet — same three columns, tighter spine and badge. Everything
-   positional below is derived, so only the inputs change.
-   ============================================================= */
-
-@media (max-width: 64rem) {
-  .experience-section {
-    --experience-pad: 1rem;
-    --fs-milestone: var(--type-display-sm);
-    --tl-rail: 34px;
-    --tl-meta: clamp(8.5rem, 24vw, 13rem);
-  }
-
-  .experience-timeline {
-    --tl-icon: 24px;
-    --tl-row-gap: clamp(4rem, 8vw, 5rem);
-  }
-
-  .experience-timeline__desc {
-    font-size: var(--fs-sm);
-  }
+.experience-list__link:hover,
+.experience-list__link:focus-visible {
+  border-bottom-color: var(--list-fg);
 }
 
-/* =============================================================
-   Mobile — metadata and content share one column beside the rail.
-   Still one rail and one badge per milestone.
-   ============================================================= */
-
-@media (max-width: 47.99rem) {
-  .experience-section {
-    --experience-pad: 1rem;
-    --tl-rail: 30px;
-  }
-
-  .experience-timeline {
-    --tl-icon: 22px;
-    --tl-rail-x: calc(var(--experience-pad) + var(--tl-rail) / 2);
-    --tl-row-gap: clamp(3rem, 9vw, 3.75rem);
-  }
-
-  .experience-timeline__row {
-    grid-template-columns: var(--tl-rail) minmax(0, 1fr);
-    row-gap: 0.75rem;
-  }
-
-  .experience-timeline__marker {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-
-  .experience-timeline__meta {
-    grid-column: 2;
-    grid-row: 1;
-    padding-right: 0;
-    padding-left: 1rem;
-    text-align: left;
-  }
-
-  .experience-timeline__content {
-    grid-column: 2;
-    grid-row: 2;
-    padding: 1.1rem;
-  }
-
-  .experience-timeline__title {
-    line-height: 1.04;
-  }
+.experience-list__link:focus-visible {
+  outline: 2px solid var(--list-fg);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
+
+/* ---------- reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .experience-timeline__content {
+  .experience-rail__sticky,
+  .experience-rail__tick,
+  .experience-rail__tick-dot,
+  .experience-rail__link {
     transition: none;
   }
 }
