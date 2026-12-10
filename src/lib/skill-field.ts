@@ -111,8 +111,8 @@ export const SKILLS: Skill[] = [
     logo: mark("javascript", "F7DF1E"),
     size: "large",
     depth: 12,
-    x: 14,
-    y: 40,
+    x: 28,
+    y: 33,
   },
 
   /* 02 · DATA SCIENCE */
@@ -155,8 +155,8 @@ export const SKILLS: Skill[] = [
     logo: "/skills/power-bi.svg",
     size: "medium",
     depth: 11,
-    x: 84,
-    y: 16,
+    x: 81,
+    y: 15,
   },
   {
     id: "tableau",
@@ -165,8 +165,8 @@ export const SKILLS: Skill[] = [
     logo: "/skills/tableau.svg",
     size: "medium",
     depth: 8,
-    x: 94,
-    y: 25,
+    x: 93,
+    y: 19,
   },
   {
     id: "matplotlib",
@@ -175,8 +175,8 @@ export const SKILLS: Skill[] = [
     logo: "/skills/matplotlib.svg",
     size: "small",
     depth: 6,
-    x: 81,
-    y: 30,
+    x: 78,
+    y: 31,
   },
   {
     id: "seaborn",
@@ -185,8 +185,8 @@ export const SKILLS: Skill[] = [
     logo: "/skills/seaborn.svg",
     size: "small",
     depth: 6,
-    x: 93,
-    y: 35,
+    x: 91,
+    y: 37,
   },
 
   /* 04 · WEB */

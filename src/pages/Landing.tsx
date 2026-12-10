@@ -1,10 +1,6 @@
 import { AboutSection } from "@/components/portfolio/AboutSection";
 import { CertificationsSection } from "@/components/portfolio/CertificationsSection";
 import { ContactSection } from "@/components/portfolio/ContactSection";
-import {
-  SectionSnowDecoration,
-  Snowfall,
-} from "@/components/portfolio/ChristmasSeasonal";
 import { ExperienceSection } from "@/components/portfolio/ExperienceSection";
 import { HeroSection } from "@/components/portfolio/HeroSection";
 import { ProjectDialog } from "@/components/portfolio/ProjectDialog";
@@ -12,14 +8,12 @@ import { ProjectIndex } from "@/components/portfolio/ProjectIndex";
 import { SiteHeader } from "@/components/portfolio/SiteHeader";
 import { SkillField } from "@/components/portfolio/SkillField";
 import {
-  featuredProjects,
   publicProjects,
   type PortfolioProject,
 } from "@/lib/sample-projects";
 import { motion } from "framer-motion";
 import {
   ArrowUp,
-  ArrowUpRight,
   Check,
   Copy,
   Download,
@@ -28,12 +22,18 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { useLocation } from "react-router";
 
 const NAV_LINKS = [
   { label: "Home", href: "#top" },
-  { label: "Projects", href: "#work" },
+  { label: "Projects", href: "/#work" },
   { label: "About", href: "#about" },
   { label: "Experience", href: "#experience" },
   { label: "Contact", href: "#contact" },
@@ -129,11 +129,14 @@ function SectionLabel({ index, label }: { index: string; label: string }) {
 }
 
 export default function Landing() {
+  const location = useLocation();
+
   /* Scroll-spy target — the navbar itself now lives in SiteHeader. */
   const [active, setActive] = useState<string>(SECTION_IDS[0]);
 
   /* Which case study the editorial index has open. */
   const [caseStudy, setCaseStudy] = useState<PortfolioProject | null>(null);
+  const caseStudyTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   /* Footer: the copy button flips to a check for two seconds. If the
      Clipboard API is unavailable (non-secure context), fall back to
@@ -148,6 +151,14 @@ export default function Landing() {
     } catch {
       window.location.href = `mailto:${EMAIL}`;
     }
+  };
+
+  const openCaseStudy = (
+    project: PortfolioProject,
+    trigger: HTMLButtonElement,
+  ) => {
+    caseStudyTriggerRef.current = trigger;
+    setCaseStudy(project);
   };
 
   const backToTop = () => {
@@ -202,56 +213,50 @@ export default function Landing() {
     };
   }, []);
 
+  useEffect(() => {
+    if (location.hash !== "#work") return;
+
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById("work")?.scrollIntoView({
+        block: "start",
+        behavior: "auto",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash, location.key]);
+
   /* Scroll-spy section id -> index in the nav, for the pill nav. */
   const activeIndex = Math.max(
     0,
-    NAV_LINKS.findIndex((link) => link.href.slice(1) === active),
+    NAV_LINKS.findIndex((link) => link.href.endsWith(`#${active}`)),
   );
 
   const projects = useMemo(() => publicProjects(undefined), []);
 
-  /* Homepage shows only the two featured projects; /projects has the rest. */
-  const featured = useMemo(() => featuredProjects(projects), [projects]);
-
   return (
-    <div className="xmas-app min-h-screen bg-background text-foreground">
-      <Snowfall placement="page" />
-      {/* Navbar — shared with /projects so the two can never drift. One
-          transparent, scroll-invariant look on both routes: no fill, no
-          variant. */}
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Shared island navigation; the active marker follows this page's scrollspy. */}
       <SiteHeader links={NAV_LINKS} activeIndex={activeIndex} />
 
-      <main id="top" className="xmas-content">
+      <main id="top">
         <HeroSection />
 
-        {/* Selected work — two featured projects; the full set lives at
-            /projects, reached with the router link below. */}
-        <section id="work" className="page-container section-pad scroll-mt-20">
-          <Reveal className="flex flex-col gap-6 pb-12 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex flex-col gap-6">
-              <SectionLabel index="01" label="Selected work" />
-              <h2 className="xmas-heading max-w-5xl text-balance font-display text-[length:var(--type-display-lg)] leading-[1.02]">
-                <SectionSnowDecoration />
-                Two featured projects, each with the numbers behind it.
-              </h2>
-            </div>
-          </Reveal>
-
+        {/* All seven projects share the same looping marquee showcase. */}
+        <section id="work" className="section-pad scroll-mt-20">
           <ProjectIndex
-            projects={featured}
-            eagerCount={2}
-            onOpen={setCaseStudy}
+            projects={projects}
+            onOpen={openCaseStudy}
+            dialogOpen={caseStudy !== null}
+            header={
+              <Reveal className="flex flex-col gap-4">
+                <SectionLabel index="01" label="Selected work" />
+                <h2 className="max-w-5xl text-balance font-display text-[length:var(--type-display-lg)] leading-[1.02]">
+                  Seven projects, from data to web.
+                </h2>
+              </Reveal>
+            }
           />
-
-          <div className="relative z-10 flex justify-center pt-14">
-            <Link
-              to="/projects"
-              className="group inline-flex items-center gap-2 text-xs tracking-[0.12em] text-muted-foreground transition-colors duration-300 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay"
-            >
-              View all projects
-              <ArrowUpRight className="size-3.5 text-clay transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
-          </div>
         </section>
 
         {/* Skills — the networked technology field on the sand band. */}
@@ -263,8 +268,7 @@ export default function Landing() {
             <Reveal className="flex flex-col gap-8 pb-14 sm:pb-20">
               <div className="flex flex-col gap-5">
                 <SectionLabel index="02" label="Skills" />
-                <h2 className="xmas-heading max-w-5xl text-balance font-display text-[length:var(--type-display-lg)] leading-[1.02]">
-                  <SectionSnowDecoration />
+                <h2 className="max-w-5xl text-balance font-display text-[length:var(--type-display-lg)] leading-[1.02]">
                   Technologies I use to build, analyze and ship data-driven
                   solutions.
                 </h2>
@@ -421,7 +425,11 @@ export default function Landing() {
       </main>
 
       {/* Case study, opened from any row in the index above. */}
-      <ProjectDialog project={caseStudy} onClose={() => setCaseStudy(null)} />
+      <ProjectDialog
+        project={caseStudy}
+        onClose={() => setCaseStudy(null)}
+        returnFocusRef={caseStudyTriggerRef}
+      />
     </div>
   );
 }

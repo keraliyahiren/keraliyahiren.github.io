@@ -7,7 +7,7 @@ export interface ParticleTextProps {
   density?: number;
   color?: string;
   highlightColor?: string;
-  highlightMode?: 'motion' | 'gradient';
+  highlightMode?: 'motion' | 'gradient' | 'signal';
   shape?: 'circle' | 'square' | 'line';
   intro?: 'gather' | 'rain' | 'spiral' | 'scan';
   scatter?: number;
@@ -25,9 +25,16 @@ export interface ParticleTextProps {
   glow?: boolean;
   className?: string;
   style?: CSSProperties;
+  ariaHidden?: boolean;
+  onGatherComplete?: () => void;
 }
 
-type Settings = Required<Omit<ParticleTextProps, 'className' | 'style'>>;
+type Settings = Required<
+  Omit<
+    ParticleTextProps,
+    'className' | 'style' | 'ariaHidden' | 'onGatherComplete'
+  >
+>;
 type Intro = Settings['intro'];
 type Shape = Settings['shape'];
 type Rgb = { r: number; g: number; b: number };
@@ -102,7 +109,9 @@ const waitForFonts = async (font: string): Promise<void> => {
 
   try {
     await document.fonts.load(font);
-  } catch {}
+  } catch {
+    // Canvas text can still use the browser's fallback font.
+  }
 
   await document.fonts.ready;
 };
@@ -130,12 +139,19 @@ const ParticleText = ({
   fontFamily = 'inherit',
   glow = true,
   className = '',
-  style
+  style,
+  ariaHidden = false,
+  onGatherComplete
 }: ParticleTextProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const settingsRef = useRef<Settings | null>(null);
+  const onGatherCompleteRef = useRef(onGatherComplete);
   const wakeRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    onGatherCompleteRef.current = onGatherComplete;
+  }, [onGatherComplete]);
 
   useEffect(() => {
     settingsRef.current = {
@@ -194,7 +210,8 @@ const ParticleText = ({
     let height = 0;
     let dpr = 1;
     let last = 0;
-    let visible = true;
+    let inView = false;
+    let visible = !document.hidden;
     let alive = true;
     let colorKey = '';
     let palette: string[] = [];
@@ -407,7 +424,7 @@ const ParticleText = ({
 
       const repel = pointer.active && !reducedMotion && s.pointerRepel > 0 && s.repelRadius > 0;
       const drift = !reducedMotion && s.idleDrift > 0;
-      const motionHeat = s.highlightMode !== 'gradient';
+      const motionHeat = s.highlightMode === 'motion';
       const lines = s.shape === 'line';
       const floor = gathering ? (FADE_FLOOR[introMode] ?? 0) : 0;
       const time = now * 0.001;
@@ -506,7 +523,10 @@ const ParticleText = ({
         buckets[fade * TONES + tone].push(particle);
       }
 
-      if (gathering && complete) gathering = false;
+      if (gathering && complete) {
+        gathering = false;
+        onGatherCompleteRef.current?.();
+      }
       if (bursting && !settling) bursting = false;
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -562,7 +582,7 @@ const ParticleText = ({
 
       const scanning = drawScan(now, s);
 
-      return gathering || moving || repel || drift || bursting || scanning;
+      return gathering || moving || drift || bursting || scanning;
     };
 
     const frame = (now: number) => {
@@ -613,36 +633,41 @@ const ParticleText = ({
       const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
       if (!offCtx) return;
 
-      const content = String(s.text || ' ');
+      const lines = String(s.text || ' ').split(/\r?\n/);
       const maxTextWidth = nextWidth * 0.92;
       offCtx.font = font;
-      let metrics = offCtx.measureText(content);
-      const measuredWidth = Math.max(1, metrics.width);
+      let lineMetrics = lines.map(line => offCtx.measureText(line));
+      const measuredWidth = Math.max(1, ...lineMetrics.map(metrics => metrics.width));
       if (measuredWidth > maxTextWidth) {
         resolvedSize = Math.max(18, resolvedSize * (maxTextWidth / measuredWidth));
         font = `${s.fontWeight} ${resolvedSize}px ${resolvedFamily}`;
         await waitForFonts(font);
         if (currentBuild !== buildId || !alive) return;
         offCtx.font = font;
-        metrics = offCtx.measureText(content);
+        lineMetrics = lines.map(line => offCtx.measureText(line));
       }
 
-      const left = Math.ceil(metrics.actualBoundingBoxLeft || 0);
-      const right = Math.ceil(metrics.actualBoundingBoxRight || metrics.width);
-      const ascent = Math.ceil(metrics.actualBoundingBoxAscent || resolvedSize * 0.78);
-      const descent = Math.ceil(metrics.actualBoundingBoxDescent || resolvedSize * 0.22);
+      const ascent = Math.ceil(Math.max(
+        ...lineMetrics.map(metrics => metrics.actualBoundingBoxAscent || resolvedSize * 0.78)
+      ));
+      const descent = Math.ceil(Math.max(
+        ...lineMetrics.map(metrics => metrics.actualBoundingBoxDescent || resolvedSize * 0.22)
+      ));
       const padding = Math.max(12, Math.ceil(resolvedSize * 0.08));
-      const textWidth = Math.max(1, left + right);
-      const textHeight = Math.max(1, ascent + descent);
+      const textWidth = Math.max(1, Math.ceil(Math.max(...lineMetrics.map(metrics => metrics.width))));
+      const lineHeight = Math.max(resolvedSize * 0.9, ascent + descent);
+      const textHeight = Math.max(1, ascent + descent + lineHeight * (lines.length - 1));
 
       offscreen.width = textWidth + padding * 2;
-      offscreen.height = textHeight + padding * 2;
+      offscreen.height = Math.ceil(textHeight + padding * 2);
       offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
       offCtx.font = font;
-      offCtx.textAlign = 'left';
+      offCtx.textAlign = 'center';
       offCtx.textBaseline = 'alphabetic';
       offCtx.fillStyle = '#ffffff';
-      offCtx.fillText(content, padding - left, padding + ascent);
+      lines.forEach((line, index) => {
+        offCtx.fillText(line, offscreen.width / 2, padding + ascent + index * lineHeight);
+      });
 
       const imageData = offCtx.getImageData(0, 0, offscreen.width, offscreen.height);
       const targets: Target[] = [];
@@ -661,7 +686,7 @@ const ParticleText = ({
         }
       }
 
-      const maxParticles = Math.max(900, Math.min(5200, Math.floor((nextWidth * nextHeight) / 90)));
+      const maxParticles = window.matchMedia('(max-width: 767px)').matches ? 500 : 1500;
       const stride = Math.max(1, Math.ceil(targets.length / maxParticles));
       const selected = targets.filter((_, index) => index % stride === 0);
       const intro = introPending && !reducedMotion;
@@ -702,7 +727,9 @@ const ParticleText = ({
           targetX: target.x,
           targetY: target.y,
           weight: target.alpha,
-          tone: clamp(target.x / Math.max(1, width) + (seed - 0.5) * 0.35, 0, 1),
+          tone: s.highlightMode === 'signal'
+            ? Number(seed > 0.94)
+            : clamp(target.x / Math.max(1, width) + (seed - 0.5) * 0.35, 0, 1),
           seed,
           depth,
           delay: 0,
@@ -788,6 +815,7 @@ const ParticleText = ({
       if (reducedMotion) {
         gathering = false;
         bursting = false;
+        onGatherCompleteRef.current?.();
         particles.forEach(particle => {
           particle.x = particle.targetX;
           particle.y = particle.targetY;
@@ -813,10 +841,17 @@ const ParticleText = ({
     resizeObserver.observe(container);
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      wake();
+      inView = entry.isIntersecting;
+      visible = inView && !document.hidden;
+      if (visible) wake();
     });
     intersectionObserver.observe(container);
+
+    const handleVisibilityChange = () => {
+      visible = inView && !document.hidden;
+      if (visible) wake();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     const themeObserver = new MutationObserver(wake);
     for (const node of [document.documentElement, document.body]) {
@@ -833,6 +868,7 @@ const ParticleText = ({
       wakeRef.current = () => {};
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       themeObserver.disconnect();
       schemeQuery?.removeEventListener?.('change', wake);
       motionQuery?.removeEventListener?.('change', handleReduceMotionChange);
@@ -851,9 +887,10 @@ const ParticleText = ({
       ref={containerRef}
       className={`relative isolate block h-full min-h-[240px] w-full overflow-hidden touch-pan-y ${className}`.trim()}
       style={style}
+      aria-hidden={ariaHidden || undefined}
     >
       <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" aria-hidden="true" />
-      <span className="sr-only">{text}</span>
+      <span className="sr-only" aria-hidden={ariaHidden || undefined}>{text}</span>
     </div>
   );
 };

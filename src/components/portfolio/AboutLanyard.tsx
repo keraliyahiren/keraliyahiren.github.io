@@ -71,10 +71,20 @@ export function LanyardCaption() {
 export function AboutLanyard() {
   const still = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "240px" });
+  const inView = useInView(ref, { margin: "240px" });
+  const hasBeenInView = useInView(ref, { once: true, margin: "240px" });
+  const [tabVisible, setTabVisible] = useState(
+    () => typeof document === "undefined" || !document.hidden,
+  );
 
   /* Centre of the canvas until the section has been measured. */
   const [anchor, setAnchor] = useState({ x: 0.5, y: ANCHOR_DROP });
+
+  useEffect(() => {
+    const updateVisibility = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
 
   useEffect(() => {
     const layer = ref.current;
@@ -106,11 +116,11 @@ export function AboutLanyard() {
 
   return (
     <div className="lanyard-stage__layer" ref={ref}>
-      {inView ? (
+      {hasBeenInView ? (
         <div className="lanyard-stage__canvas" aria-hidden="true">
           <Suspense fallback={null}>
             <Lanyard
-              paused={still}
+              paused={still || !inView || !tabVisible}
               position={[0, 0, 26]}
               fov={22}
               anchorX={anchor.x}

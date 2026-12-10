@@ -63,7 +63,7 @@ export const education: TimelineEntry = {
   org: "Silver Oak University, Ahmedabad",
   description:
     "I learned web development with HTML, CSS, JavaScript, PHP, MySQL, and Bootstrap. In my final year, I worked with a team of four to build Krushi Manch.",
-  link: { label: "Krushi Manch", to: "/projects" },
+  link: { label: "Krushi Manch", to: "/#work" },
 };
 
 /**

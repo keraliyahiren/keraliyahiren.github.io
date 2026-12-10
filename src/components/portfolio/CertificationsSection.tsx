@@ -16,7 +16,6 @@
  * a link that 404s would be worse than no link at all.
  */
 import { certifications } from "@/lib/experience-data";
-import { SectionSnowDecoration } from "@/components/portfolio/ChristmasSeasonal";
 import { motion, MotionConfig } from "framer-motion";
 import "./certifications.css";
 
@@ -63,10 +62,9 @@ export function CertificationsSection() {
           </motion.div>
 
           <motion.h2
-            className="certifications-headline xmas-heading"
+            className="certifications-headline"
             {...rise(AT.headline, 22)}
           >
-            <SectionSnowDecoration />
             <span className="certifications-headline__line">
               Credentials earned.
             </span>

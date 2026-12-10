@@ -493,6 +493,7 @@ export default function Lanyard({
       className="relative z-0 flex h-full w-full items-center justify-center"
     >
       <Canvas
+        frameloop={paused ? "demand" : "always"}
         camera={{ position, fov }}
         dpr={[1, isMobile ? 1.5 : 2]}
         gl={{ alpha: transparent }}

@@ -130,10 +130,9 @@ export function AboutSection() {
 
       {/* Band 2 — headline */}
       <motion.h2
-        className="about-headline xmas-heading"
+        className="about-headline"
         {...rise(AT.headline, 25)}
       >
-        <SectionSnowDecoration />
         <span className="about-headline__line">
           Curious about data,
         </span>

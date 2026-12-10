@@ -1,334 +1,456 @@
 import { coverSrc } from "@/lib/project-media";
-import type { PortfolioProject } from "@/lib/sample-projects";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, ExternalLink, Github, Sparkles } from "lucide-react";
-import { useCallback, useId, useMemo, useState } from "react";
+import {
+  imageForProject,
+  type PortfolioProject,
+} from "@/lib/sample-projects";
+import { ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent as ReactFocusEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import "./project-index.css";
 
-const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const PIXELS_PER_SECOND = 40;
+const pad = (value: number) => String(value).padStart(2, "0");
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-const CATEGORIES = [
-  "All",
-  "Machine Learning",
-  "Data Analytics",
-  "Full Stack",
-] as const;
-
-function matchCategory(project: PortfolioProject, category: string): boolean {
-  if (category === "All") return true;
-  if (category === "Machine Learning") {
-    return project.tags.some((t) =>
-      ["Classification", "Regression", "XGBoost", "Scikit-learn", "SMOTE"].includes(t)
-    );
-  }
-  if (category === "Data Analytics") {
-    return (
-      project.tags.some((t) =>
-        ["Power BI", "SQL", "Time Series", "EDA", "Data Cleaning"].includes(t)
-      ) || project.title.includes("Dashboard") || project.title.includes("Forecasting")
-    );
-  }
-  if (category === "Full Stack") {
-    return project.tags.some((t) =>
-      ["PHP", "MySQL", "JavaScript", "HTML", "CSS", "Bootstrap"].includes(t)
-    );
-  }
-  return true;
-}
-
-/* ------------------------------------------------------------------- Project Card */
-
-type CardProps = {
+type ProjectCardProps = {
   project: PortfolioProject;
   index: number;
-  active: boolean;
-  onOpen: () => void;
-  onSpotlight: (id: string | null) => void;
-  eager: boolean;
-  still: boolean;
+  clone?: boolean;
+  onOpen: (project: PortfolioProject, trigger: HTMLButtonElement) => void;
 };
 
-function ProjectCard({
-  project,
-  index,
-  active,
-  onOpen,
-  onSpotlight,
-  eager,
-  still,
-}: CardProps) {
+function ProjectCard({ project, index, clone = false, onOpen }: ProjectCardProps) {
   const number = pad(index + 1);
-  const cardId = `project-${number}`;
-  const isFullWidth = project.id.includes("smart-agriculture");
+  const titleId = `project-${number}-title${clone ? "-copy" : ""}`;
 
   return (
-    <motion.article
-      className={`pj-card ${index === 0 ? "pj-card--lead" : ""} ${isFullWidth ? "pj-card--full" : ""}`}
-      id={cardId}
-      data-active={active}
-      role="article"
-      aria-labelledby={`${cardId}-title`}
-      onPointerEnter={() => onSpotlight(project.id)}
-      onPointerLeave={() => onSpotlight(null)}
-      onFocus={() => onSpotlight(project.id)}
-      onBlur={() => onSpotlight(null)}
-      initial={still ? { opacity: 0 } : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{
-        duration: still ? 0.35 : 0.55,
-        ease: EASE,
-        delay: Math.min(index * 0.08, 0.32),
-      }}
+    <article
+      id={clone ? undefined : `project-${number}`}
+      className="pj-card"
+      aria-labelledby={clone ? undefined : titleId}
+      aria-hidden={clone || undefined}
+      data-project-clone={clone ? "true" : undefined}
     >
-      {/* Visual stage / image container */}
-      <button
-        type="button"
-        className="pj-card__media-stage"
-        onClick={onOpen}
-        aria-label={`Open case study for ${project.title}`}
-      >
+      <div className="pj-card__image-wrap" aria-hidden="true">
         <img
-          src={coverSrc(project.image)}
-          alt={`Preview of the ${project.title} project`}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
+          src={coverSrc(imageForProject(project))}
+          alt=""
           className="pj-card__image"
+          loading="lazy"
+          draggable={false}
         />
+      </div>
 
-        {/* Scrim gradient overlay with hover prompt */}
-        <div className="pj-card__scrim" />
-
-        {/* Top badges floating over image */}
-        <div className="pj-card__media-header">
-          <span className="pj-card__index-badge">
-            <span className="pj-card__index-dot" />
-            {number} / {project.year}
-          </span>
-          <span className="pj-card__client-badge">{project.client}</span>
-        </div>
-
-        {/* Interactive hover pill */}
-        <div className="pj-card__hover-indicator">
-          <span>Explore case study</span>
-          <ArrowUpRight className="size-3.5" aria-hidden="true" />
-        </div>
-      </button>
-
-      {/* Structured Card Content */}
-      <div className="pj-card__body">
-        {/* Eyebrow & Role */}
-        <div className="pj-card__eyebrow-row">
-          <span className="pj-card__role">{project.role}</span>
-          {isFullWidth ? (
-            <span className="pj-card__personal-tag">
-              <Sparkles className="size-3" aria-hidden="true" />
-              Personal Project · Flagship
+      <div className="pj-card__content">
+        <div className="pj-card__top">
+          <span className="pj-card__number">{number}</span>
+          <div className="pj-card__top-actions">
+            <span className="pj-card__category">
+              {project.category ?? "Project"}
             </span>
-          ) : project.featured ? (
-            <span className="pj-card__featured-tag">
-              <Sparkles className="size-3" aria-hidden="true" />
-              Featured
-            </span>
-          ) : null}
-        </div>
-
-        {/* Project Title */}
-        <h3 id={`${cardId}-title`} className="pj-card__title">
-          <button
-            type="button"
-            className="pj-card__title-btn"
-            onClick={onOpen}
-            aria-label={`View ${project.title} case study`}
-          >
-            {project.title}
-          </button>
-        </h3>
-
-        {/* Concise Project Summary */}
-        <p className="pj-card__summary">{project.summary}</p>
-
-        {/* Data Highlights Metrics Grid (Real metrics from the project) */}
-        {project.highlights && project.highlights.length > 0 && (
-          <div className="pj-card__stats-grid">
-            {project.highlights.slice(0, 3).map((highlight) => (
-              <div key={highlight.label} className="pj-card__stat-item">
-                <span className="pj-card__stat-val">{highlight.value}</span>
-                <span className="pj-card__stat-label">{highlight.label}</span>
-              </div>
-            ))}
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pj-card__repository"
+                aria-label={`View GitHub repository for ${project.title} (opens in a new tab)`}
+                tabIndex={clone ? -1 : undefined}
+                onPointerDown={(event) => {
+                  if (clone) event.preventDefault();
+                }}
+              >
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            )}
           </div>
-        )}
-
-        {/* Technology Pills */}
-        <div className="pj-card__tags-wrap" aria-label="Technologies used">
-          {project.tags.slice(0, 4).map((tag) => (
-            <span key={tag} className="pj-card__tag">
-              {tag}
-            </span>
-          ))}
-          {project.tags.length > 4 && (
-            <span className="pj-card__tag pj-card__tag--more">
-              +{project.tags.length - 4}
-            </span>
-          )}
         </div>
 
-        {/* Action Button Bar */}
-        <div className="pj-card__actions">
+        <div className="pj-card__bottom">
+          <div className="pj-card__copy">
+            <h3 id={titleId} className="pj-card__title">
+              {project.title}
+            </h3>
+            <p className="pj-card__description">{project.summary}</p>
+            {project.tags.length > 0 && (
+              <ul className="pj-card__tags" aria-label="Technologies">
+                {project.tags.slice(0, 3).map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+
           <button
             type="button"
-            className="pj-btn pj-btn--primary"
-            onClick={onOpen}
-            aria-label={`Open case study for ${project.title}`}
+            className="pj-card__explore"
+            onClick={(event) => {
+              const originalTrigger = clone
+                ? document
+                  .getElementById(`project-${number}`)
+                  ?.querySelector<HTMLButtonElement>(".pj-card__explore")
+                : null;
+              onOpen(project, originalTrigger ?? event.currentTarget);
+            }}
+            aria-label={`Explore project: ${project.title}`}
+            tabIndex={clone ? -1 : undefined}
+            onPointerDown={(event) => {
+              if (clone) event.preventDefault();
+            }}
           >
-            <span>Case Study</span>
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            Explore Project
+            <ArrowRight aria-hidden="true" />
           </button>
-
-          {project.repoUrl && (
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pj-btn pj-btn--secondary"
-              aria-label={`View GitHub repository for ${project.title} (opens in new tab)`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Github className="size-3.5" aria-hidden="true" />
-              <span>GitHub</span>
-            </a>
-          )}
-
-          {project.url && (
-            <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pj-btn pj-btn--secondary"
-              aria-label={`Visit live site for ${project.title} (opens in new tab)`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <ExternalLink className="size-3.5" aria-hidden="true" />
-              <span>Live Site</span>
-            </a>
-          )}
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
-
-/* ------------------------------------------------------------------- Main Project Index */
 
 export function ProjectIndex({
   projects,
-  eagerCount = 0,
   onOpen,
-  activeId,
-  onActiveIdChange,
-  showFilters = false,
+  header,
+  dialogOpen,
 }: {
   projects: PortfolioProject[];
-  eagerCount?: number;
-  onOpen: (project: PortfolioProject) => void;
-  activeId?: string | null;
-  onActiveIdChange?: (id: string | null) => void;
-  showFilters?: boolean;
+  onOpen: (project: PortfolioProject, trigger: HTMLButtonElement) => void;
+  header: ReactNode;
+  dialogOpen: boolean;
 }) {
-  const still = Boolean(useReducedMotion());
-  const [internalActive, setInternalActive] = useState<string | null>(null);
-  const active = activeId === undefined ? internalActive : activeId;
-  const [activeCategory, setActiveCategory] = useState<string>("All");
-  const filterListId = useId();
-
-  const spotlight = useCallback(
-    (id: string | null) => {
-      if (activeId === undefined) setInternalActive(id);
-      onActiveIdChange?.(id);
-    },
-    [activeId, onActiveIdChange],
+  const [reducedMotion, setReducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [manuallyPaused, setManuallyPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [tabVisible, setTabVisible] = useState(
+    () => typeof document === "undefined" || !document.hidden,
   );
 
-  /* Filter projects by category */
-  const visibleProjects = useMemo(() => {
-    return projects.filter((p) => matchCategory(p, activeCategory));
-  }, [projects, activeCategory]);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const groupRef = useRef<HTMLDivElement | null>(null);
+  const cycleWidthRef = useRef(0);
+  const offsetRef = useRef(0);
+  const pointerGestureRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    lastX: number;
+    horizontal: boolean;
+    moved: boolean;
+  } | null>(null);
+  const pointerCleanupRef = useRef<(() => void) | null>(null);
+  const suppressClickRef = useRef(false);
 
-  /* Determine if filters should be shown (always on full projects page, or when requested) */
-  const shouldRenderFilters = showFilters || projects.length > 3;
+  const applyOffset = useCallback((value: number) => {
+    const cycleWidth = cycleWidthRef.current;
+    if (cycleWidth <= 0) return;
+
+    const offset = ((value % cycleWidth) + cycleWidth) % cycleWidth;
+    offsetRef.current = offset;
+    if (trackRef.current) {
+      trackRef.current.style.transform =
+        `translate3d(${-offset.toFixed(3)}px, 0, 0)`;
+    }
+  }, []);
+
+  const revealFocusedCard = useCallback((card: HTMLElement) => {
+    const viewport = viewportRef.current;
+    const cycleWidth = cycleWidthRef.current;
+    if (!viewport || cycleWidth <= 0) return;
+
+    const viewportRect = viewport.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const sideInset = Math.min(24, Math.max(0, (viewportRect.width - cardRect.width) / 2));
+    const leftEdge = viewportRect.left + sideInset;
+    const rightEdge = viewportRect.right - sideInset;
+
+    if (cardRect.left < leftEdge) {
+      applyOffset(offsetRef.current + cardRect.left - leftEdge);
+    } else if (cardRect.right > rightEdge) {
+      applyOffset(offsetRef.current + cardRect.right - rightEdge);
+    }
+  }, [applyOffset]);
+
+  useEffect(() => {
+    const preference = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+    const updatePreference = () => setReducedMotion(preference.matches);
+
+    preference.addEventListener("change", updatePreference);
+    return () => preference.removeEventListener("change", updatePreference);
+  }, []);
+
+  useEffect(() => {
+    const updateVisibility = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const group = groupRef.current;
+    const track = trackRef.current;
+    if (!viewport || !group || !track) return;
+
+    const measure = () => {
+      const width = group.getBoundingClientRect().width;
+      if (width <= 0) return;
+      cycleWidthRef.current = width;
+      applyOffset(offsetRef.current);
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+
+    if (typeof ResizeObserver === "undefined") {
+      return () => window.removeEventListener("resize", measure);
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(group);
+    observer.observe(viewport);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [applyOffset, projects.length]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = window.requestAnimationFrame(() => setInView(true));
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0 },
+    );
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
+
+  const shouldMove =
+    !manuallyPaused &&
+    !hovered &&
+    !focusWithin &&
+    !dragging &&
+    !dialogOpen &&
+    inView &&
+    tabVisible &&
+    !reducedMotion;
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!shouldMove || !track) return;
+
+    let frame = 0;
+    let previousTime = 0;
+    const tick = (time: number) => {
+      if (previousTime > 0) {
+        const elapsed = Math.min((time - previousTime) / 1000, 0.1);
+        applyOffset(
+          offsetRef.current + PIXELS_PER_SECOND * elapsed,
+        );
+      }
+      previousTime = time;
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [applyOffset, shouldMove]);
+
+  useEffect(
+    () => () => {
+      pointerCleanupRef.current?.();
+    },
+    [],
+  );
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || pointerGestureRef.current) return;
+
+    const gesture = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      horizontal: false,
+      moved: false,
+    };
+    pointerGestureRef.current = gesture;
+    setDragging(true);
+
+    const move = (pointerEvent: PointerEvent) => {
+      if (pointerEvent.pointerId !== gesture.pointerId) return;
+
+      const deltaX = pointerEvent.clientX - gesture.lastX;
+      const totalX = pointerEvent.clientX - gesture.startX;
+      const totalY = pointerEvent.clientY - gesture.startY;
+      if (
+        !gesture.horizontal &&
+        Math.hypot(totalX, totalY) > 6 &&
+        Math.abs(totalX) > Math.abs(totalY)
+      ) {
+        gesture.horizontal = true;
+        gesture.moved = true;
+      }
+
+      if (gesture.horizontal) {
+        applyOffset(offsetRef.current - deltaX);
+        if (pointerEvent.cancelable) pointerEvent.preventDefault();
+      }
+      gesture.lastX = pointerEvent.clientX;
+    };
+
+    const finish = (pointerEvent: PointerEvent) => {
+      if (pointerEvent.pointerId !== gesture.pointerId) return;
+      pointerCleanupRef.current?.();
+      pointerGestureRef.current = null;
+      setDragging(false);
+
+      if (gesture.moved) {
+        suppressClickRef.current = true;
+        window.setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 0);
+      }
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      pointerCleanupRef.current = null;
+    };
+
+    pointerCleanupRef.current = cleanup;
+    window.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+  };
+
+  const handleFocusCapture = (event: ReactFocusEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const card = target.closest<HTMLElement>(".pj-card");
+    if (!card || card.dataset.projectClone === "true") return;
+
+    setFocusWithin(true);
+    window.requestAnimationFrame(() => revealFocusedCard(card));
+  };
+
+  const handleBlurCapture = (event: ReactFocusEvent<HTMLDivElement>) => {
+    const nextTarget = event.relatedTarget;
+    if (
+      !(nextTarget instanceof Node) ||
+      !event.currentTarget.contains(nextTarget)
+    ) {
+      setFocusWithin(false);
+    }
+  };
+
+  const handleClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!suppressClickRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressClickRef.current = false;
+  };
 
   return (
-    <section className="pj-section" aria-label="Projects showcase">
-      {/* Category Filter Pills (displayed when multiple project disciplines are present) */}
-      {shouldRenderFilters && (
-        <nav
-          className="pj-filters"
-          aria-label="Filter projects by discipline"
-          role="tablist"
-        >
-          {CATEGORIES.map((cat) => {
-            const isSelected = activeCategory === cat;
-            const count =
-              cat === "All"
-                ? projects.length
-                : projects.filter((p) => matchCategory(p, cat)).length;
+    <div className="pj-track">
+      <div className="pj-stage">
+        <div className="pj-stage__header">
+          <div className="pj-stage__title">{header}</div>
+          <button
+            type="button"
+            className="pj-marquee__toggle"
+            onClick={() => setManuallyPaused((paused) => !paused)}
+            aria-label={
+              reducedMotion
+                ? "Automatic movement disabled by reduced-motion preference"
+                : `${manuallyPaused ? "Play" : "Pause"} project marquee`
+            }
+            aria-pressed={manuallyPaused || reducedMotion}
+            disabled={reducedMotion}
+          >
+            {manuallyPaused || reducedMotion
+              ? <Play aria-hidden="true" />
+              : <Pause aria-hidden="true" />}
+            <span>
+              {reducedMotion ? "Paused" : manuallyPaused ? "Play" : "Pause"}
+            </span>
+          </button>
+        </div>
 
-            return (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls={filterListId}
-                className={`pj-filter-btn ${isSelected ? "pj-filter-btn--active" : ""}`}
-                onClick={() => setActiveCategory(cat)}
-              >
-                <span>{cat}</span>
-                <span className="pj-filter-count">{count}</span>
-              </button>
-            );
-          })}
-        </nav>
-      )}
-
-      {/* Responsive Gallery Grid */}
-      <div
-        id={filterListId}
-        className={`pj-grid ${projects.length <= 2 ? "pj-grid--featured" : "pj-grid--archive"}`}
-        role="region"
-        aria-live="polite"
-      >
-        <AnimatePresence mode="popLayout">
-          {visibleProjects.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              active={active === project.id}
-              onOpen={() => onOpen(project)}
-              onSpotlight={spotlight}
-              eager={index < eagerCount}
-              still={still}
+        <div className="pj-marquee">
+          <div
+            ref={viewportRef}
+            className="pj-marquee__viewport"
+            role="region"
+            aria-label="Projects marquee"
+            onPointerDown={handlePointerDown}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") setHovered(true);
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType === "mouse") setHovered(false);
+            }}
+            onFocusCapture={handleFocusCapture}
+            onBlurCapture={handleBlurCapture}
+            onClickCapture={handleClickCapture}
+          >
+            <div ref={trackRef} className="pj-marquee__track">
+              <div ref={groupRef} className="pj-marquee__group">
+                {projects.map((project, index) => (
+                  <ProjectCard
+                    key={`original-${project.id}`}
+                    project={project}
+                    index={index}
+                    onOpen={onOpen}
+                  />
+                ))}
+              </div>
+              <div className="pj-marquee__group" aria-hidden="true">
+                {projects.map((project, index) => (
+                  <ProjectCard
+                    key={`clone-${project.id}`}
+                    project={project}
+                    index={index}
+                    clone
+                    onOpen={onOpen}
+                  />
+                ))}
+              </div>
+            </div>
+            <span
+              className="pj-marquee__fade pj-marquee__fade--left"
+              aria-hidden="true"
             />
-          ))}
-        </AnimatePresence>
-
-        {visibleProjects.length === 0 && (
-          <div className="pj-empty-state">
-            <p>No projects found in this category.</p>
-            <button
-              type="button"
-              className="pj-btn pj-btn--secondary"
-              onClick={() => setActiveCategory("All")}
-            >
-              Reset Filters
-            </button>
+            <span
+              className="pj-marquee__fade pj-marquee__fade--right"
+              aria-hidden="true"
+            />
           </div>
-        )}
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

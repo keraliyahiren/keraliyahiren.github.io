@@ -4,11 +4,8 @@
  * mobile, short viewports, or reduced-motion preferences.
  */
 
-import {
-  CAREER_TICKS,
-  careerStages,
-  type CareerStage,
-} from "@/lib/experience-data";
+import { education, experiences } from "@/lib/experience-data";
+import { SectionSnowDecoration } from "@/components/portfolio/ChristmasSeasonal";
 import {
   motion,
   useMotionValueEvent,
@@ -379,7 +376,12 @@ export function ExperienceSection() {
           <span className="experience-label">Experience</span>
         </div>
 
-        <h2 id="experience-heading" className="experience-headline">
+        <motion.h2
+          id="experience-heading"
+          className="experience-headline xmas-heading"
+          {...rise(0.06, still, 22)}
+        >
+          <SectionSnowDecoration />
           {HEADLINE_LINES.map((line, i) => (
             <span key={line} className="experience-headline__line">
               {i === 1 ? (

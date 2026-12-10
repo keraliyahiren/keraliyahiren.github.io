@@ -1,554 +1,403 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
-
 .hk-hero {
-  /* The light side of the site palette: the hero now carries the same
-     paper ground as every other band (see --background in index.css),
-     inverted so one charcoal copper-accented system still drives the page.
-     Every layer below reads these — nothing is sized, spaced or animated
-     differently. */
-  --hk-bg: #f7f5f1;
-  --hk-bg-2: #f7f5f1;
-  --hk-ink: #1d1b18;
-  --hk-muted: #6f6a63;
-  --hk-line: rgba(29, 27, 24, 0.12);
-  /* One gutter token drives both edges and never steps inside a notch. It is
-     .page-container's own inset (48px, 40px below 48rem), so the hero's left
-     column lines up with every section heading under it instead of standing
-     14–18px further in. Above 1448px the stage's own max-width does the
-     capping, exactly as the page container's does. */
-  --hk-gutter: 1.5rem;
-
   position: relative;
   isolation: isolate;
-  overflow: hidden; /* decorative layers can never leak sideways */
   display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 100%;
   min-height: 100svh;
-  color: var(--hk-ink);
-  /* Solid ground — the palette rule is solid bands, not gradients. */
-  background: var(--hk-bg);
-  /* Clears the fixed transparent navbar, which ends 64px down (8px margin +
-     56px bar). 4.25rem is that line plus a few px of air, and it is a floor:
-     on a short window 9vh would otherwise duck under the bar. */
-  padding-top: clamp(4.25rem, 9vh, 4.5rem);
-  /* The introduction, the CTA pair and the plate all stand on this line, so
-     the room under it is what makes the three read as one baseline. */
-  padding-bottom: clamp(2rem, 5vh, 3.5rem);
-  padding-left: max(var(--hk-gutter), env(safe-area-inset-left));
-  padding-right: max(var(--hk-gutter), env(safe-area-inset-right));
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(5.5rem, 10svh, 7rem) max(1.5rem, env(safe-area-inset-right))
+    clamp(1.25rem, 3svh, 2rem) max(1.5rem, env(safe-area-inset-left));
+  background: var(--deep-navy);
+  color: var(--mist-white);
 }
 
-/* .page-container narrows its own inset to 20px below 48rem; the hero follows
-   so the two stay aligned on a phone. */
-@media (max-width: 47.99rem) {
-  .hk-hero {
-    --hk-gutter: 1.25rem;
-  }
-}
-
-.hk-hero__bg {
+.hk-hero__chart {
   position: absolute;
+  z-index: -1;
   inset: 0;
-  z-index: 0;
   pointer-events: none;
-  background:
-    /* one faint warm key-light behind the portrait — depth, not decoration.
-       On paper the lift has to be the accent itself, not a gold bloom: a
-       light warm tint on a light ground reads as nothing at all. */
-    radial-gradient(
-      56rem 30rem at 50% 14%,
-      rgba(184, 101, 67, 0.07),
-      transparent 62%
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--mist-white) 5%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--mist-white) 5%, transparent) 1px,
+      transparent 1px
     );
+  background-position: center;
+  background-size: clamp(2.5rem, 5vw, 5rem) clamp(2.5rem, 5vw, 5rem);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 14%,
+    #000 82%,
+    transparent
+  );
 }
 
-.hk-hero__stage {
+.hk-hero__chart::before,
+.hk-hero__chart::after {
+  position: absolute;
+  content: "";
+}
+
+.hk-hero__chart::before {
+  inset: 12% max(1.5rem, env(safe-area-inset-right)) 17%
+    max(1.5rem, env(safe-area-inset-left));
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--mist-white) 15%, transparent);
+  border-left: 1px solid
+    color-mix(in srgb, var(--mist-white) 15%, transparent);
+}
+
+.hk-hero__chart::after {
+  inset: 12% max(1.5rem, env(safe-area-inset-right)) 17%
+    max(1.5rem, env(safe-area-inset-left));
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--mist-white) 18%, transparent) 0 1px,
+      transparent 1px 5rem
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--mist-white) 18%, transparent) 0 1px,
+      transparent 1px 5rem
+    );
+  background-position: left bottom;
+  background-size: 100% 0.4rem, 0.4rem 100%;
+  background-repeat: no-repeat;
+}
+
+.hk-hero__inner {
   position: relative;
   z-index: 1;
-  flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  column-gap: clamp(1.25rem, 3vw, 3rem);
-  align-items: end;
-  min-height: 0;
-  /* the shared 1400px content width — same boundaries as every section */
-  width: 100%;
-  max-width: 1400px;
-  margin-inline: auto;
+  width: min(100%, 1400px);
+  margin: auto;
+  text-align: center;
 }
 
-/* ---------- layer 1: the portrait (primary focus) ---------- */
+.hk-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: color-mix(in srgb, var(--mist-white) 72%, transparent);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+}
 
-/* ---------- layer 0: the giant name, behind the portrait ---------- */
+.hk-hero__eyebrow-line {
+  width: clamp(1.5rem, 5vw, 4rem);
+  height: 1px;
+  background: color-mix(in srgb, var(--mist-white) 45%, transparent);
+}
 
-/* Shares the portrait's grid row so the interactive wordmark sits behind it.
-   The wrapper is hidden from assistive technology; the real <h1> carries the
-   name for screen readers. */
-.hk-hero__name {
-  display: grid;
+.hk-hero__name-stage {
   position: relative;
-  z-index: 0;
-  grid-column: 2;
-  grid-row: 1;
-  align-self: stretch;
-  justify-self: center;
+  display: grid;
+  width: 100%;
+  height: clamp(18rem, 43svh, 34rem);
+  --hk-hero-name-size: clamp(2.5rem, 11vw, 9.5rem);
   place-items: center;
+  margin: clamp(0.5rem, 1.5vh, 1.25rem) 0 0;
+}
+
+.hk-hero__name-ghost {
+  position: absolute;
+  color: var(--mist-white);
+  font-family: var(--font-display);
+  font-size: var(--hk-hero-name-size);
+  font-weight: 650;
+  line-height: 0.78;
+  letter-spacing: -0.065em;
+  opacity: 0.045;
   pointer-events: none;
   user-select: none;
 }
 
-.hk-hero__name > .hk-hero__tech-text {
-  position: absolute;
-  top: 30%;
-  left: 50%;
-  width: min(1400px, calc(100vw - 3rem));
+.hk-hero__particles {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  transform: translate(-50%, -50%);
-  pointer-events: auto;
+  min-height: 0 !important;
+  cursor: crosshair;
+  touch-action: pan-y;
 }
 
-.hk-hero__portrait {
-  position: relative;
-  z-index: 1;
-  grid-column: 2;
-  grid-row: 1;
-  align-self: end;
-  justify-self: center;
-  /* min(33vw, 68vh): on short screens the portrait must not push the hero past
-     100svh. Trimmed from 42vw so the two outer tracks get the room the CTA
-     pair needs to stay on one line — the portrait stays the largest solid
-     element on the stage at every desktop width. */
-  width: clamp(330px, min(33vw, 68vh), 560px);
-  max-width: 100%;
-  /* no lift: the portrait's bottom fade has to end on the same line as the
-     CTA pair and the plate, or the three columns stop reading as one row */
-  margin-bottom: 0;
-}
-
-.logo-text{
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: 18px;
-    color: var(--card-foreground);
-    letter-spacing: 1px;
-
-}
-
-/* Keep the snowman responsive within the portrait slot. */
-.hk-hero__portrait-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
-  isolation: isolate;
-}
-
-.hk-hero__snowman {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain;
-  transform: scale(1.12) translateY(5%);
-  transform-origin: center bottom;
-  filter: drop-shadow(0 24px 30px rgba(29, 27, 24, 0.18));
-}
-
-/* .hk-hero__portrait-wrap::after {
-  content: "";
+.hk-hero__signal-line {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 28%;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(247, 245, 241, 0.15) 35%,
-    #f7f5f1 100%
-  );
-} */
-
-/* ---------- layer 2: the introduction, left column of the lower band ---------- */
-
-.hk-hero__content-left {
-  position: relative;
-  z-index: 2;
-  grid-column: 1;
-  grid-row: 1;
-  align-self: end;
-  justify-self: start;
-  /* min-width:0 lets this column shrink below its content on narrow
-     viewports instead of forcing the portrait column out of the stage */
-  min-width: 0;
-  max-width: 22rem;
-  /* The old clamp(5rem, 18vh, 10rem) padding here was a push-up: it lifted
-     the copy off the hero's bottom edge to fake an alignment with a plate
-     that was absolutely positioned over the portrait. The plate is a grid
-     item now, so both columns simply end on the stage's own bottom line. */
-  padding-bottom: 0;
-}
-
-.hk-hero__rule {
-  flex: none;
-  width: 2.25rem;
+  bottom: 0.2rem;
+  left: 50%;
+  width: min(34vw, 22rem);
   height: 2px;
-  margin: 0 0 0.9rem;
-  border: 0;
-  background: var(--clay); /* theme accent reused from index.css */
+  background: var(--cobalt-blue);
+  opacity: 0;
+  transform: translateX(-50%) scaleX(0);
+  transform-origin: center;
+  transition:
+    opacity 180ms ease,
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.hk-hero__desc {
+.hk-hero__signal-line.is-drawn {
+  opacity: 1;
+  transform: translateX(-50%) scaleX(1);
+}
+
+.hk-hero__copy {
+  width: min(100%, 54rem);
+  margin: 0 auto;
+}
+
+.hk-hero__role {
   margin: 0;
-  font-size: var(--type-base);
-  line-height: 1.7;
-  color: var(--hk-muted);
-  /* a cap, not a fixed width: the column can be narrower than the measure
-     and the copy has to wrap inside it instead of overhanging the portrait */
-  width: 100%;
-  max-width: 22rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4.1vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.hk-hero__role span {
+  color: color-mix(in srgb, var(--mist-white) 62%, transparent);
+}
+
+.hk-hero__description {
+  max-width: 39rem;
+  margin: 1rem auto 0;
+  color: color-mix(in srgb, var(--mist-white) 84%, transparent);
+  font-size: clamp(0.95rem, 1.25vw, 1.125rem);
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 
 .hk-hero__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.7rem;
-  margin-top: 1.25rem;
-  /* the pair prefers one line and is allowed to fall back to two rather than
-     overhang the column */
-  width: max-content;
-  max-width: 100%;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
 }
 
-.hk-hero__btn {
+.hk-hero__button {
   display: inline-flex;
+  min-width: 9.5rem;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
-  min-width: 0;
-  padding: 0.78rem 1.35rem;
-  font-family: var(--font-sans);
-  font-size: var(--type-caption);
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--mist-white);
+  color: var(--mist-white);
+  font-size: 0.8rem;
   font-weight: 600;
-  /* opened up from 0.16em so "View My Work" + "Let's Connect" still share one
-     row at 1280px, where the outer tracks are at their tightest */
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  letter-spacing: 0.025em;
   text-decoration: none;
-  border: 1px solid transparent;
-  transition:
-    background-color 0.35s ease,
-    border-color 0.35s ease,
-    color 0.35s ease,
-    transform 0.35s ease;
+  transition: transform 180ms ease;
 }
 
-.hk-hero__btn:focus-visible {
-  outline: 2px solid var(--clay);
+.hk-hero__button:hover {
+  transform: translateY(-2px);
+}
+
+.hk-hero__button:focus-visible {
+  outline: 2px solid var(--mist-white);
   outline-offset: 3px;
 }
 
-/* Only the two colours are inverted, since --hk-ink is now the dark one;
-   size, padding, tracking and transition stay identical between the pair. */
-.hk-hero__btn--solid {
-  background: var(--hk-ink);
-  color: #f7f5f1;
+.hk-hero__button--primary {
+  background: var(--cobalt-blue);
 }
 
-.hk-hero__btn--solid:hover {
-  background: #141311;
-  transform: translateY(-2px);
+.hk-hero__button--outline {
+  background: transparent;
 }
 
-.hk-hero__btn--ghost {
-  border-color: rgba(29, 27, 24, 0.28);
-  color: var(--hk-ink);
-}
-
-.hk-hero__btn--ghost:hover {
-  border-color: var(--hk-ink);
-  background: rgba(29, 27, 24, 0.06);
-  transform: translateY(-2px);
-}
-
-/* ---------- layer 3: the signal plate, right-hand column ---------- */
-
-/* An instrument panel, not a fluid column: it keeps its authored 260px and only
-   gives ground where the track itself is narrower than that. It is a grid item
-   now — nothing is pinned over the portrait any more, so its bottom edge simply
-   lands on the same line as the CTA pair across the stage, and it can never
-   drift into the portrait or the word. */
-.hk-hero__plate-slot {
+.hk-hero__skills {
   position: relative;
-  z-index: 2;
-  grid-column: 3;
-  grid-row: 1;
-  align-self: end;
-  justify-self: end;
-  width:17rem;
-}
-
-/* ---------- the plate itself ---------- */
-
-.hk-plate {
-  position: relative;
-  padding: 1rem 1.1rem 0.9rem;
-  border: 1px solid var(--hk-line);
-  border-radius: 10px;
-  /* A flat plate on paper: no blur, no sheen, no shadow — a printed
-     instrument panel, not glass. It stands on the hero's own ground, so the
-     fill keeps it a solid object rather than a hole in the composition. */
-  background: #f7f5f1;
-  overflow: hidden;
-}
-
-.hk-plate__head {
+  z-index: 1;
   display: flex;
-  align-items: baseline;
+  width: min(100%, 1400px);
+  min-height: 3.5rem;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.7rem;
-  white-space: nowrap;
+  gap: 1.5rem;
+  margin: clamp(1.75rem, 4svh, 3rem) auto 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--mist-white) 24%, transparent);
 }
 
-.hk-plate__fig {
-  font-family: var(--font-sans);
-  font-size: var(--type-micro);
+.hk-hero__skills-label {
+  flex: 0 0 auto;
+  color: color-mix(in srgb, var(--mist-white) 64%, transparent);
+  font-size: 0.62rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  /* --clay-deep, not --clay: this label is 9.6px and sits on the plate's
-     paper fill, where raw --clay measures 3.9:1. index.css's own map
-     reserves raw --clay for rules and dots and routes small text here. */
-  color: var(--clay-deep);
-}
-
-.hk-plate__title {
-  font-family: var(--font-sans);
-  font-size: var(--type-caption);
-  letter-spacing: 0.04em;
-  color: var(--hk-muted);
-  white-space: nowrap;
-}
-
-/* ---------- the chart ---------- */
-
-.hk-plate__chart {
-  display: block;
-  width: 15em;
-  height: 100%;
-  overflow: visible;
-}
-
-.hk-plate__grid {
-  stroke: var(--hk-line);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.hk-plate__line {
-  fill: none;
-  stroke: var(--hk-ink);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  /* non-scaling keeps the stroke hairline-thin even though the SVG is
-     stretched horizontally by preserveAspectRatio="none" */
-  /* vector-effect: non-scaling-stroke; */
-}
-
-.hk-plate__dot {
-  fill: var(--clay);
-  stroke: var(--hk-ink);
-  stroke-width: 1.25;
-  vector-effect: non-scaling-stroke;
-}
-
-/* ---------- readouts ---------- */
-
-.hk-plate__readouts {
-  display: flex;
-  gap: 1.25rem;
-  margin: 0.75rem 0 0;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--hk-line);
-}
-
-.hk-plate__row {
-  min-width: 0;
-  /* both readouts keep their own line — the keys must never wrap and push
-     the values out of the plate */
-  white-space: nowrap;
-}
-
-.hk-plate__key {
-  font-family: var(--font-sans);
-  font-size: var(--type-micro);
   letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--hk-muted);
 }
 
-.hk-plate__val {
-  margin: 0.15rem 0 0;
-  font-family: var(--font-display);
-  font-size: var(--type-base);
-  line-height: 1.1;
-  color: var(--hk-ink);
-  font-variant-numeric: tabular-nums;
+.hk-hero__skills ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* =============================================================
-   TABLET (< 64rem) — two rows: the portrait (with the word
-   behind it) leads, then the introduction and the plate sit side
-   by side on one line, left and right. Three columns stop fitting
-   here: at 960px the outer tracks come out at 323/243 against a
-   316px CTA pair, i.e. 7px of slack and a plate squeezed below its
-   authored 260px. So the composition folds instead of running the
-   flank content into the portrait.
-   ============================================================= */
-
-@media (max-width: 63.99rem) {
-  .hk-hero__stage {
-    /* same asymmetry, same reason: the CTA pair is wider than the plate */
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    column-gap: clamp(1.25rem, 4vw, 2rem);
-    row-gap: clamp(1.5rem, 5vw, 2.5rem);
-    /* one readable measure under the portrait, not a full-bleed line */
-    max-width: 48rem;
-  }
-
-  /* Row 1 — the word and the portrait share the full width, so the word's
-     centre line and the portrait's centre line are the same line. */
-  .hk-hero__name {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    align-self: stretch;
-    justify-self: stretch;
-    width: 100%;
-  }
-
-  .hk-hero__portrait {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    align-self: end;
-    justify-self: center;
-    /* 48vw, not 60: at 60 the portrait covered the word down to 25px of H and
-       N on a phone, which is no longer a layered composition. At 48vw the
-       word keeps 37–41px of each end visible while the portrait is still the
-       largest thing in the row. */
-    width: clamp(14rem, 48vw, 22rem);
-    margin-bottom: 0;
-  }
-
-  /* Row 2 — introduction left, plate right, standing on one baseline. */
-  .hk-hero__content-left {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: end;
-    justify-self: start;
-    max-width: none;
-    padding-bottom: 0;
-  }
-
-  .hk-hero__plate-slot {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: end;
-    justify-self: end;
-  }
-
-  .hk-hero__desc {
-    /* 16px → 20px across the range, instead of a poster-sized 24px */
-    width: 100%;
-    max-width: 24rem;
-    font-size: var(--type-base);
-    line-height: 1.6;
-  }
-
-  .hk-hero__actions {
-    width: 100%;
-    max-width: 100%;
-    gap: 0.6rem;
-    margin-top: clamp(1rem, 3vw, 1.25rem);
-  }
-
-  .hk-hero__btn {
-    /* share the row when they fit, and wrap to full width when they don't */
-    flex: 1 1 auto;
-    padding-inline: clamp(0.9rem, 3vw, 1.35rem);
-  }
+.hk-hero__skills li {
+  color: var(--mist-white);
+  font-size: 0.75rem;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
 }
 
-/* =============================================================
-   PHONES (< 44rem) — one column: the introduction, then the
-   analytics plate below it. There is no room left for the pair.
-   ============================================================= */
-
-@media (max-width: 43.99rem) {
-  .hk-hero__stage {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hk-hero__content-left {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .hk-hero__plate-slot {
-    grid-column: 1;
-    grid-row: 3;
-    justify-self: center;
-    width: 100%;
-    max-width: 24rem;
-  }
-
-  .hk-plate__chart {
-    width: 100%;
-    height: auto;
-  }
+.hk-hero__skills li:not(:last-child)::after {
+  margin-left: 1rem;
+  color: var(--cobalt-blue);
+  content: "·";
 }
 
-/* ---------- very small phones: trim word, portrait and buttons ---------- */
-
-@media (max-width: 23.75rem) {
-  /* below 380px the two labels can no longer sit side by side */
-  .hk-hero__actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .hk-hero__btn {
-    width: 100%;
-  }
-}
-
-/* =============================================================
-   TABLET LANDSCAPE / SMALL LAPTOP (60–80rem) — three columns still
-   hold at 1024px, but the tracks are tight: the portrait steps down
-   so the plate keeps its own width, and the CTA pair stacks rather
-   than wrapping mid-label.
-   ============================================================= */
-
-@media (min-width: 64rem) and (max-width: 79.99rem) {
-  .hk-hero__portrait {
-    /* 30vw is what buys the introduction its 316px of CTA at 1024px: the
-       stage is 976 there, so the two outer tracks get 347 and 261 — room for
-       the pair on one line and a full 260px plate beside it. */
-    width: clamp(18rem, 30vw, 24rem);
-  }
-}
-
-/* ---------- landscape phones: compact stack, no giant portrait ---------- */
-
-@media (max-width: 63.99rem) and (max-height: 34rem) {
+@media (max-width: 48rem) {
   .hk-hero {
-    padding-top: 3.5rem;
-    padding-bottom: 1.25rem;
+    padding: 5.25rem max(1rem, env(safe-area-inset-right)) 1.25rem
+      max(1rem, env(safe-area-inset-left));
   }
 
-  .hk-hero__portrait {
-    width: min(46vw, 15rem);
+  .hk-hero__chart::before,
+  .hk-hero__chart::after {
+    inset-inline: max(1rem, env(safe-area-inset-right));
+  }
+
+  .hk-hero__name-stage {
+    height: clamp(14rem, 47vw, 20rem);
+    margin-top: 0.25rem;
+  }
+
+  .hk-hero__name-ghost {
+    font-size: clamp(2.5rem, 11vw, 4.4rem);
+  }
+
+  .hk-hero__role {
+    font-size: clamp(1.65rem, 7.5vw, 2.45rem);
+  }
+
+  .hk-hero__description {
+    max-width: 33rem;
+    margin-top: 0.75rem;
+  }
+
+  .hk-hero__actions {
+    gap: 0.625rem;
+    margin-top: 1.125rem;
+  }
+
+  .hk-hero__button {
+    min-width: min(9rem, calc(50% - 0.4rem));
+    flex: 1 1 0;
+    padding-inline: 0.75rem;
+  }
+
+  .hk-hero__skills {
+    min-height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  .hk-hero__skills ul {
+    justify-content: flex-start;
+    gap: 0.55rem 0.7rem;
+  }
+
+  .hk-hero__skills li {
+    font-size: 0.7rem;
+  }
+
+  .hk-hero__skills li:not(:last-child)::after {
+    margin-left: 0.7rem;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .hk-hero {
+    min-height: 100svh;
+    padding-top: 4.5rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .hk-hero__name-stage {
+    height: 10.5rem;
+    margin-block: 0;
+  }
+
+  .hk-hero__role {
+    font-size: clamp(1.35rem, 3.2vw, 2rem);
+  }
+
+  .hk-hero__description {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .hk-hero__actions {
+    margin-top: 0.75rem;
+  }
+
+  .hk-hero__skills {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+  }
+}
+
+@media (min-width: 48.001rem) and (min-height: 31rem) and
+  (max-height: 600px) and (orientation: landscape) {
+  .hk-hero {
+    padding-top: 5.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .hk-hero__name-stage {
+    height: 10.5rem;
+    --hk-hero-name-size: clamp(2.5rem, min(11vw, 14svh), 9.5rem);
+    margin-block: 0;
+  }
+
+  .hk-hero__role {
+    font-size: clamp(1.35rem, 3.2vw, 2rem);
+  }
+
+  .hk-hero__description {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .hk-hero__actions {
+    margin-top: 0.75rem;
+  }
+
+  .hk-hero__skills {
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-hero__signal-line,
+  .hk-hero__button {
+    transition: none;
   }
 }

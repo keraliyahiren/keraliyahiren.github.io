@@ -309,98 +309,227 @@
 }
 
 /* =============================================================
-   Vertical edition — its own composition, not a squeezed canvas
+   Skill River — tablet and mobile (below 64rem)
    ============================================================= */
 
-.hk-field__group + .hk-field__group {
-  padding-top: 2.5rem;
-  margin-top: 2.5rem;
-}
-
-/* The connector adapts: the desktop's network becomes one hairline rule
-   between two groups. */
-.hk-field__group + .hk-field__group::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -2.5rem;
-  width: 1px;
-  height: 2rem;
-  background: linear-gradient(to bottom, transparent, var(--hk-field-line));
-}
-
-.hk-field__group {
-  position: relative;
-}
-
-.hk-field__rows {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.9rem 0.75rem;
-  margin-top: 1.6rem;
-}
-
-.hk-field__rows .hk-field__item {
-  justify-self: center;
+.hk-river {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
   min-width: 0;
 }
 
-.hk-field__rows .hk-field__item[data-size="large"] .hk-field__name {
-  font-size: var(--type-sm);
+.hk-river__controls {
+  display: flex;
+  justify-content: flex-end;
 }
 
-.hk-field__rows .hk-field__item[data-size="medium"] .hk-field__name {
+.hk-river__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hk-field-ink);
+  font-family: var(--font-sans);
   font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease;
 }
 
-.hk-field__rows .hk-field__item[data-size="small"] .hk-field__name {
-  font-size: var(--type-caption);
+.hk-river__toggle svg {
+  width: 0.85rem;
+  height: 0.85rem;
 }
 
-/* Mobile icon scale — 20–28px, the same visual language as desktop. */
-@media (max-width: 63.99rem) {
-  .hk-field__item[data-size="large"] .hk-field__logo {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
+.hk-river__toggle:hover:not(:disabled) {
+  border-color: var(--clay);
+  color: var(--clay-deep);
+}
 
-  .hk-field__item[data-size="medium"] .hk-field__logo {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
+.hk-river__toggle:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 3px;
+}
 
-  .hk-field__item[data-size="small"] .hk-field__logo {
-    width: 1.25rem;
-    height: 1.25rem;
+.hk-river__toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.hk-river__lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.hk-river__lane {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 0.25rem;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+.hk-river__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: hk-river-rtl var(--river-duration, 36s) linear infinite;
+}
+
+.hk-river__lane[data-direction="ltr"] .hk-river__track {
+  animation-name: hk-river-ltr;
+}
+
+.hk-river[data-paused="true"] .hk-river__track,
+.hk-river__lane[data-held="true"] .hk-river__track {
+  animation-play-state: paused;
+}
+
+.hk-river__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2.25rem;
+  margin: 0;
+  padding: 0 2.25rem 0 0;
+  list-style: none;
+}
+
+.hk-river__item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hk-river__logo {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  max-width: none;
+  object-fit: contain;
+  filter: none;
+  opacity: 1;
+}
+
+.dark .hk-river__logo[data-tone="black"] {
+  filter: invert(1);
+}
+
+.hk-river__name {
+  color: var(--hk-field-ink);
+  font-family: var(--font-sans);
+  font-size: var(--type-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@keyframes hk-river-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-/* Tap fires the same state as hover, minus the tooltip. */
-@media (hover: none) {
-  .hk-field__item:active .hk-field__body {
-    transform: scale(1.06);
+@keyframes hk-river-ltr {
+  from {
+    transform: translate3d(-50%, 0, 0);
   }
-
-  .hk-field__item:active .hk-field__logo {
-    filter: grayscale(0) brightness(1) contrast(1);
-    opacity: 1;
-  }
-
-  .hk-field__item:active .hk-field__name {
-    color: var(--hk-field-ink);
-  }
-
-  .hk-field__tip {
-    display: none;
+  to {
+    transform: translate3d(0, 0, 0);
   }
 }
 
-/* The narrowest phones: one column, so nothing is ever clipped. */
-@media (max-width: 22.5rem) {
-  .hk-field__rows {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.7rem;
+/* Tablet scale */
+@media (min-width: 48rem) {
+  .hk-river__lanes {
+    gap: 1.85rem;
   }
+
+  .hk-river__group {
+    gap: 3rem;
+    padding-right: 3rem;
+  }
+
+  .hk-river__item {
+    gap: 0.9rem;
+  }
+
+  .hk-river__logo {
+    width: 52px;
+    height: 52px;
+  }
+
+  .hk-river__name {
+    font-size: var(--type-base);
+  }
+}
+
+/* Reduced motion: stop auto-scroll and allow horizontal swipe per lane */
+.hk-river[data-reduced-motion="true"] .hk-river__lane {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.hk-river[data-reduced-motion="true"] .hk-river__lane::-webkit-scrollbar {
+  display: none;
+}
+
+.hk-river[data-reduced-motion="true"] .hk-river__track {
+  animation: none;
+  will-change: auto;
+}
+
+.hk-river[data-reduced-motion="true"] .hk-river__group {
+  padding-right: 0;
+}
+
+.hk-river[data-reduced-motion="true"] .hk-river__item {
+  scroll-snap-align: start;
 }
 
 /* ---------- reduced motion ---------- */
@@ -414,7 +543,32 @@
   .hk-field__body,
   .hk-field__logo,
   .hk-field__name,
-  .hk-field__tip {
+  .hk-field__tip,
+  .hk-river__toggle {
     transition-duration: 1ms;
+  }
+
+  .hk-river__track {
+    animation: none;
+    will-change: auto;
+  }
+
+  .hk-river__lane {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .hk-river__lane::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hk-river__group {
+    padding-right: 0;
   }
 }
