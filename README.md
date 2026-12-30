@@ -1,151 +1,90 @@
+# Hiren Keraliya — Data Scientist Portfolio
 
-# Hiren Keraliya — Data Scientist & Full Stack Developer
+A personal portfolio website focused on Data Science, Machine Learning, and Data Analytics. The site is built with React, TypeScript, and Vite and is deployed to GitHub Pages using GitHub Actions.
 
-A personal portfolio showcasing my work in Data Science, Machine Learning, Data Analytics, and Full Stack Development. Explore real-world projects, technical skills, professional experience, and certifications.
+**Live website:** https://keraliyahiren.github.io/  
+**Source repository:** https://github.com/keraliyahiren/keraliyahiren.github.io
 
-**Live Portfolio:** [hiren223.github.io](https://hiren223.github.io/)
+## Features
 
----
+- Responsive portfolio interface
+- Data science and analytics project showcase
+- Reusable React components
+- Motion and interaction effects
+- Chart and visualization components
+- GitHub Pages deployment workflow
 
-## Overview
+## Technology stack
 
-This portfolio is a static, responsive web application built with React and Vite. It features an editorial design, interactive project archive, animated interfaces, and dedicated project case studies.
-
-- **Data Science:** Predictive modeling, exploratory data analysis, and machine learning.
-- **Data Analytics:** Python, SQL, Power BI, data visualization, and business insights.
-- **Full Stack Development:** Responsive web applications and database-driven projects.
-- **Professional Profile:** Experience, education, certifications, and contact links.
-
-## Technology Stack
-
-| Category | Technologies |
+| Area | Tools |
 |---|---|
-| Frontend | React, TypeScript, Vite |
-| Styling | CSS, Tailwind CSS, responsive layouts |
-| Animation | Framer Motion |
+| Application | React 19, TypeScript |
+| Build tooling | Vite |
+| Styling | CSS and Tailwind CSS |
+| Animation | Framer Motion, GSAP |
 | Icons | Lucide React |
 | Routing | React Router |
-| Data Science | Python, Pandas, NumPy, Scikit-learn |
-| Analytics | SQL, Power BI, Tableau |
-| Deployment | GitHub Pages, GitHub Actions |
+| Charts | Recharts |
+| UI components | Radix UI and related React libraries |
+| Deployment | GitHub Actions, GitHub Pages |
 
-## Portfolio Features
+## Run locally
 
-- Responsive design for desktop, tablet, and mobile.
-- Animated homepage sections and editorial typography.
-- Dedicated projects archive at `/projects`.
-- Project case-study dialogs with descriptions, technologies, highlights, and repository links.
-- Centralized project data shared between the homepage and project archive.
-- Direct links to GitHub, LinkedIn, email, and other relevant resources.
-- Static deployment with no backend or environment variables required.
+### Requirements
 
-## Featured Projects
-
-Explore projects covering machine learning, analytics, and web development, including:
-
-- **Customer Churn Prediction** — Customer behavior analysis and classification.
-- **Krushi-Manch** — A digital agriculture platform.
-- **Home Loan Default Prediction** — Predictive modeling for loan risk.
-- **Insurance Claim Prediction** — Data-driven claim prediction.
-- **Vaccine Prediction** — Machine learning for vaccination prediction.
-- **COVID-19 Forecasting** — Analysis and forecasting using COVID-19 data.
-- **Smart Agriculture Analytics Dashboard** — Agricultural insights using Power BI.
-
-See the [complete project archive](https://hiren223.github.io/projects/).
-
-## Run Locally
-
-### Prerequisites
-
-- Node.js and npm
+- Node.js 22 (matches the GitHub Actions workflow)
+- npm
 - Git
 
-### Installation
-
-Clone the repository and install the dependencies:
+### Install
 
 ```bash
-git clone https://github.com/hiren223/hiren223.github.io.git
-cd hiren223.github.io
+git clone https://github.com/keraliyahiren/keraliyahiren.github.io.git
+cd keraliyahiren.github.io
 npm ci
 ```
 
-Start the development server:
+### Development server
 
 ```bash
 npm run dev
 ```
 
-Open the local URL printed in your terminal.
+Vite prints the local development URL in the terminal.
 
-## Production Build
-
-Build the static site:
+### Quality checks and production build
 
 ```bash
+npm run lint
 npm run build
-```
-
-Preview the production build locally:
-
-```bash
 npm run preview
 ```
 
-The generated website is available in the `dist/` directory.
+The production site is generated in the `dist/` directory.
 
-## Deployment — GitHub Pages
+## Deployment
 
-This portfolio is designed for static hosting on GitHub Pages.
+The repository includes `.github/workflows/deploy.yml`. On pushes to `main` or `master`, the workflow:
 
-1. Push your changes to the repository.
-2. Open **Settings → Pages** in GitHub.
-3. Set **Build and deployment → Source** to **GitHub Actions**.
-4. Ensure `.github/workflows/deploy.yml` builds the project and publishes the `dist/` directory.
-5. Check the **Actions** tab to confirm the workflow succeeds.
+1. Checks out the repository.
+2. Sets up Node.js 22.
+3. Installs locked dependencies with `npm ci`.
+4. Runs `npm run build`.
+5. Publishes the `dist/` directory to GitHub Pages.
 
-The Vite configuration uses a relative base path so generated assets can work on GitHub Pages project paths and custom domains. Verify the `base` setting if you change the deployment URL.
+The workflow can also be started manually from the GitHub Actions tab. GitHub Pages must be configured to use GitHub Actions as its deployment source.
 
-**Live website:** https://hiren223.github.io/
+## Project structure
 
-## Project Structure
+The main application is under `src/`; static public assets are under `public/`. Vite and TypeScript configuration files are kept at the repository root. The exact component structure is visible in the source tree.
 
-```text
-.
-├── public/                     # Public assets and resume
-├── src/
-│   ├── components/
-│   │   ├── portfolio/          # Portfolio sections and components
-│   │   └── ui/                 # Reusable UI components
-│   ├── lib/
-│   │   └── sample-projects.ts  # Centralized project data
-│   ├── pages/
-│   │   ├── Landing.tsx         # Homepage
-│   │   └── ProjectsPage.tsx    # Project archive
-│   └── ...
-├── .github/
-│   └── workflows/
-│       └── deploy.yml          # GitHub Pages deployment
-├── index.html
-├── package.json
-├── vite.config.ts
-└── README.md
-```
+## Notes
 
-*The structure above describes the intended key files; exact filenames may vary in your repository.*
+- Do not commit API keys, private environment values, or local build output.
+- Keep `package-lock.json` committed so the GitHub Actions build remains reproducible.
+- The live deployment status can be checked in the repository's **Actions** tab.
 
-## Contact
+## Maintainer
 
-- **Portfolio:** [hiren223.github.io](https://hiren223.github.io/)
-- **GitHub:** [github.com/hiren223](https://github.com/hiren223)
-- **LinkedIn:** [Connect with me](https://www.linkedin.com/in/hiren-keraliya-440700259/)
-- **Email:** [hirenkeraliya99@gmail.com](mailto:hirenkeraliya99@gmail.com)
-- **Location:** Ahmedabad, India
-
-I'm interested in opportunities to apply data science, machine learning, analytics, and software development to meaningful real-world problems.
-
-**Let's connect and build something meaningful together.**
-
----
-
-© Hiren Keraliya. All rights reserved.
+**Hiren Keraliya**  
+[GitHub](https://github.com/keraliyahiren) · [LinkedIn](https://linkedin.com/in/keraliyahiren/)
